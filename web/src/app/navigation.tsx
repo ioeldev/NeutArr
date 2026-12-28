@@ -1,39 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
-import {
-  ArrowUpRight,
-  CalendarClock,
-  ChartNoAxesCombined,
-  History,
-  LayoutDashboard,
-  Logs,
-  PanelsTopLeft,
-  Settings2,
-  SlidersHorizontal,
-  Blocks,
-} from "lucide-react";
-import { NavLink, useLocation } from "react-router";
+import { LogOut } from "lucide-react";
+import { useState } from "react";
+import { navigation, currentSection } from "./sections";
+import { Link, useLocation } from "react-router";
 import { readVersion } from "../api/client";
 import type { ReactNode } from "react";
-
-const navigation = [
-  {
-    group: "Workspace",
-    links: [
-      { name: "Search activity", hash: "activity", Icon: ChartNoAxesCombined },
-      { name: "Search profiles", hash: "profiles", Icon: SlidersHorizontal },
-      { name: "Scheduling", hash: "scheduling", Icon: CalendarClock },
-      { name: "History", hash: "history", Icon: History },
-    ],
-  },
-  {
-    group: "System",
-    links: [
-      { name: "Apps", hash: "apps", Icon: Blocks },
-      { name: "Logs", hash: "logs", Icon: Logs },
-      { name: "Settings", hash: "settings", Icon: Settings2 },
-    ],
-  },
-];
 
 export function Navigation({
   closeButton,
@@ -44,38 +15,51 @@ export function Navigation({
 }) {
   const version = useQuery({ queryKey: ["version"], queryFn: readVersion });
   const location = useLocation();
+  const active = currentSection(location.hash);
+  const [logoutFailed, setLogoutFailed] = useState(false);
+
+  async function logout() {
+    try {
+      const response = await fetch("/api/auth/logout", { method: "POST" });
+      if (response.ok) window.location.replace("/login");
+      else setLogoutFailed(true);
+    } catch {
+      setLogoutFailed(true);
+    }
+  }
 
   return (
     <div className="navigation">
       <div className="brand">
-        <img src="/static/logo/neutarr.svg" alt="" width="35" />
-        NeutArr{closeButton}
+        <Link to="/" className="flex items-center gap-2.5" aria-label="NeutArr home" onClick={onNavigate}>
+          <img src="/static/logo/neutarr.svg" alt="" width="35" />
+          NeutArr
+        </Link>
+        {closeButton}
       </div>
       <nav aria-label="Main">
         {navigation.map(({ group, links }) => (
           <div key={group}>
             <h2>{group}</h2>
-            {group === "Workspace" ? (
-              <NavLink to={location} onClick={onNavigate}>
-                <LayoutDashboard />
-                Overview
-              </NavLink>
-            ) : null}
             {links.map(({ name, hash, Icon }) => (
-              <a href={"/#" + hash} key={hash}>
+              <Link
+                to={hash ? "/#" + hash : "/"}
+                onClick={onNavigate}
+                aria-current={active.hash === hash ? "page" : undefined}
+                key={hash}
+              >
                 <Icon />
                 {name}
-              </a>
+              </Link>
             ))}
           </div>
         ))}
       </nav>
       <footer className="mt-auto">
-        <a href="/#home">
-          <PanelsTopLeft />
-          Legacy UI
-          <ArrowUpRight className="ml-auto" />
-        </a>
+        <button className="control ghost w-full justify-start!" onClick={() => void logout()}>
+          <LogOut /> Log out
+        </button>
+        {logoutFailed ? <p role="alert">Could not log out. Try again.</p> : null}
         <div className="px-3 py-2 text-xs text-muted">
           NeutArr {version.data ? "v" + version.data : "· version unavailable"}
         </div>

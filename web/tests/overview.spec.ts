@@ -10,7 +10,7 @@ test.beforeEach(async ({ page }) => {
   );
 });
 
-test("login opens the compact Overview and legacy home remains accessible", async ({ page, context }) => {
+test("login opens the only dashboard at the root", async ({ page, context }) => {
   await context.clearCookies();
   await page.goto("/");
   await expect(page).toHaveURL(/\/login$/);
@@ -20,16 +20,170 @@ test("login opens the compact Overview and legacy home remains accessible", asyn
   await page.locator("#username").fill("reviewer");
   await page.locator("#password").fill(password);
   await page.locator("#loginButton").click();
-  await expect(page).toHaveURL(/\/ui\/#home$/);
+  await expect(page).toHaveURL("/");
   await expect(page.getByRole("table", { name: "Activity by profile" })).toBeVisible();
-  await page.getByRole("link", { name: "Legacy UI" }).click();
-  await expect(page.locator("#homeSection")).toBeVisible();
+  await expect(page.getByText("Legacy UI")).toHaveCount(0);
+  await page.getByText("Skip to main content").focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("main")).toBeFocused();
+  await expect(page.getByRole("navigation")).toHaveCount(1);
+  await page.goto("/ui/?days=7#home");
+  await expect(page).toHaveURL("/?days=7");
+  await expect(page.locator("dd").first()).toHaveText("483");
+  await page.goto("/#home");
+  await expect(page).toHaveURL("/");
+  await expect(page.locator("#homeSection")).toHaveCount(0);
+  await page.getByRole("button", { name: "Log out" }).click();
+  await expect(page).toHaveURL("/login");
+  await page.goto("/");
+  await expect(page).toHaveURL("/login");
+});
+
+test("navigation stays in React and protects unsaved profiles", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Search profiles", exact: true }).click();
+  await expect(page.locator("#sp-content")).toBeVisible();
+  await expect(page.locator("nav [aria-current]")).toHaveText("Search profiles");
+  await page.locator("#sp-add").click();
+  page.once("dialog", (dialog) => dialog.dismiss());
+  await page.getByRole("link", { name: "Overview" }).click();
+  await expect(page.locator("#sp-message")).toHaveText("Unsaved changes");
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("link", { name: "Search activity" }).click();
+  await expect(page.locator("#sa-rows")).toContainText("Arrival");
+  await expect(page.locator("nav [aria-current]")).toHaveText("Search activity");
   await page.reload();
-  await expect(page.locator("#homeSection")).toBeVisible();
-  await page.getByRole("link", { name: "Overview", exact: true }).click();
-  await expect(page).toHaveURL(/\/ui\/#home$/);
+  await expect(page.locator("#sa-rows")).toContainText("Arrival");
   await page.goBack();
-  await expect(page.locator("#homeSection")).toBeVisible();
+  await expect(page.locator("#sp-content")).toBeVisible();
+  await page.getByRole("link", { name: "Overview" }).click();
+  await expect(page).toHaveURL("/");
+});
+
+test("administration stays in React at desktop and mobile widths without submitting changes", async ({
+  page,
+}, info) => {
+  const pageErrors: string[] = [];
+  const writes: string[] = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  page.on("request", (request) => {
+    if (request.method() !== "GET") writes.push(new URL(request.url()).pathname);
+  });
+  await page.route("**/logs?app=*", (route) =>
+    route.fulfill({ contentType: "text/event-stream", body: "data: INFO Ready\n\n" }),
+  );
+  await page.goto("/");
+  for (const [hash, heading] of Object.entries({
+    apps: "Connections",
+    settings: "General",
+    history: "0 entries",
+    scheduling: "Weekly schedules",
+    logs: "Live logs",
+  })) {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.locator('nav a[href="/#' + hash + '"]').click();
+    await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
+    await expect(page.locator("iframe,#homeSection,.top-bar")).toHaveCount(0);
+    await expect(page.locator("nav [aria-current]")).toHaveAttribute("href", "/#" + hash);
+    for (const width of [1440, 390, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.screenshot({ path: info.outputPath(hash + "-" + width + ".png") });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), hash).toBe(width);
+    }
+  }
+  await page.getByLabel("Open navigation").click();
+  await page.getByRole("dialog").getByRole("link", { name: "Overview" }).click();
+  await expect(page.getByText("Activity trend")).toBeVisible();
+  expect(pageErrors).toEqual([]);
+  expect(writes).toEqual([]);
+});
+
+test("all integration editors load with the matching settings", async ({ page }) => {
+  await page.goto("/#apps");
+  const select = page.getByLabel("App integration");
+  for (const app of ["sonarr", "radarr", "lidarr", "readarr", "whisparr", "eros", "swaparr"]) {
+    await select.selectOption(app);
+    await expect(select).toHaveValue(app);
+    await expect(
+      page.getByRole("heading", { name: app === "swaparr" ? "Download monitoring" : "Search rules" }),
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Save changes" })).toBeDisabled();
+  }
+});
+
+test("history details and stream lines are text, and clearing the log only clears the view", async ({
+  page,
+}) => {
+  await page.route("**/api/history/all?*", (route) =>
+    route.fulfill({
+      json: {
+        entries: [{ processed_info: "<img src=x>", id: 42, details: { quality: "1080p" } }],
+        total_entries: 1,
+        total_pages: 1,
+        current_page: 1,
+      },
+    }),
+  );
+  await page.route("**/logs?app=*", (route) =>
+    route.fulfill({
+      contentType: "text/event-stream",
+      body: "data: INFO Started\n\ndata: WARNING No matches\n\n",
+    }),
+  );
+  await page.goto("/#history");
+  await page.getByText("<img src=x>").click();
+  await expect(page.getByText("1080p")).toBeVisible();
+  await page.getByRole("link", { name: "Logs", exact: true }).click();
+  await expect(page.getByText("INFO Started")).toBeVisible();
+  await page.getByLabel("Search logs").fill("warning");
+  await expect(page.getByText("INFO Started")).toHaveCount(0);
+  await page.getByText("Clear view").click();
+  await expect(page.getByText("No matching lines.")).toBeVisible();
+});
+
+test("app edits preserve connection and interval data and reject stale edits", async ({ page }) => {
+  await page.goto("/#apps");
+  const interval = page.getByLabel("Missing interval (seconds)");
+  await interval.fill("59");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(interval).toBeFocused();
+  await interval.fill("120");
+  await page.route("**/api/settings/radarr", async (route) => {
+    if (route.request().method() === "POST") {
+      const body = route.request().postDataJSON();
+      expect(body.instances).toHaveLength(2);
+      expect(body.missing_search_interval).toBe(120);
+      expect(body.upgrade_search_interval).toBeNull();
+      return route.fulfill({ json: { success: true } });
+    }
+    await route.continue();
+  });
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByText("Changes saved")).toBeVisible();
+  await interval.fill("180");
+  await page.route("**/api/settings/radarr", async (route) => route.fulfill({ json: { hourly_cap: 30 } }));
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByRole("alert")).toContainText("changed elsewhere");
+});
+
+test("schedules use exact connection indices and save only on explicit request", async ({ page }) => {
+  const targets = await (await page.request.get("/api/scheduler/targets")).json();
+  expect(targets).toContainEqual({ app: "radarr", name: "Archive & 4K / 日本", index: 1, enabled: false });
+  await page.goto("/#scheduling");
+  await page.getByRole("button", { name: "Add schedule" }).click();
+  await page.getByLabel("Target").selectOption("radarr-1");
+  await page.getByLabel("Time", { exact: true }).fill("17:30");
+  await page.getByRole("button", { name: "Apply" }).click();
+  const save = page.getByRole("button", { name: "Save schedules" });
+  await save.click();
+  await expect(page.getByText("Schedules saved")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("17:30")).toBeVisible();
+  await expect(page.getByText(/Archive & 4K/)).toBeVisible();
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Remove" }).click();
+  await save.click();
+  await expect(page.getByText("Schedules saved")).toBeVisible();
 });
 
 test("loads authenticated read-only data, refreshes and fits all widths", async ({ page }, info) => {
@@ -53,7 +207,7 @@ test("loads authenticated read-only data, refreshes and fits all widths", async 
       unexpected.push(path);
   });
   await page.goto("/");
-  await expect(page).toHaveURL(/\/ui\/#home$/);
+  await expect(page).toHaveURL("/");
   await expect(page.getByText("Activity trend")).toBeVisible();
   await expect(page.getByText("25 / 100")).toBeVisible();
   await expect(page.locator("h1")).toHaveCount(1);
@@ -74,7 +228,7 @@ test("loads authenticated read-only data, refreshes and fits all widths", async 
 });
 
 test("keyboard picker preserves exact instance names, window and history", async ({ page }) => {
-  await page.goto("/ui/#home");
+  await page.goto("/");
   await page.getByText("7 days").click();
   await expect(page.locator("dd").first()).toHaveText("483");
   const picker = page.getByLabel(/^Radarr connection/);
@@ -98,7 +252,7 @@ test("keyboard picker preserves exact instance names, window and history", async
 });
 
 test("sidebar supports resizing and the mobile drawer returns focus", async ({ page }) => {
-  await page.goto("/ui/");
+  await page.goto("/");
   const slider = page.getByRole("separator");
   await slider.press("ArrowRight");
   await expect(slider).toHaveAttribute("aria-valuenow", "248");
@@ -113,8 +267,8 @@ test("sidebar supports resizing and the mobile drawer returns focus", async ({ p
   await expect(page.locator("#sp-content")).toBeVisible();
 });
 
-test("a movie opens legacy details at the selected window without searching", async ({ page }) => {
-  await page.goto("/ui/#home");
+test("a movie opens activity details at the selected window without searching", async ({ page }) => {
+  await page.goto("/");
   await page.getByText("7 days").click();
   await page.getByRole("link", { name: /Arrival/ }).click();
   await expect(page.locator("#sa-days")).toHaveValue("7");
@@ -134,7 +288,7 @@ test("unavailable hourly counts, truncated activity and missing history are expl
       json: { ...activity, truncated: true, warnings: ["Radarr history unavailable."] },
     });
   });
-  await page.goto("/ui/");
+  await page.goto("/");
   await expect(page.getByText(/latest 5,000/)).toBeVisible();
   await expect(page.locator("dd").nth(1)).toHaveText("—");
   const breakdown = page.getByRole("table", { name: "Activity by profile" });
@@ -148,7 +302,7 @@ test("unavailable hourly counts, truncated activity and missing history are expl
 });
 
 test("compact tables separate the selected window from all-time runs", async ({ page }) => {
-  await page.goto("/ui/");
+  await page.goto("/");
   const breakdown = page.getByRole("table", { name: "Activity by profile" });
   const recent = breakdown.getByRole("row", { name: /Recent releases/ });
   await expect(recent.getByRole("cell")).toHaveText(["171", "115", "82", "48.0%"]);
@@ -185,7 +339,7 @@ test("no configured Radarr skips activity", async ({ page }) => {
     if (request.url().includes("/api/activity")) hasReadActivity = true;
   });
   await page.route("**/api/profiles", (route) => route.fulfill({ json: [] }));
-  await page.goto("/ui/");
+  await page.goto("/");
   await expect(page.getByText("Configure Radarr in Apps")).toBeVisible();
   expect(hasReadActivity).toBe(false);
 });
@@ -195,7 +349,7 @@ test("renews an expired session once and returns to login after logout", async (
   page.on("request", (request) => {
     if (request.url().endsWith("/api/auth/refresh")) renewals++;
   });
-  await page.goto("/ui/");
+  await page.goto("/");
   const refresh = page.getByLabel("Refresh overview");
   await expect(page.getByText("Activity trend")).toBeVisible();
   await expect(refresh).toBeEnabled();
@@ -211,7 +365,7 @@ test("renews an expired session once and returns to login after logout", async (
 });
 
 test("the Vite development proxy serves the isolated app and API on one origin", async ({ page }) => {
-  await page.goto("http://127.0.0.1:15173/ui/#home");
+  await page.goto("http://127.0.0.1:15173/");
   await expect(page.getByText("Activity trend")).toBeVisible();
   await expect(page.locator("dd").first()).toHaveText("480");
   await expect(page.locator(".brand img")).toHaveJSProperty("complete", true);
@@ -228,7 +382,7 @@ test("unknown sources and empty sources stay distinct, and external names stay t
     await route.fulfill({ json: activity });
   });
   await page.setViewportSize({ width: 320, height: 740 });
-  await page.goto("/ui/");
+  await page.goto("/");
   await expect(page.getByText(title)).toBeVisible();
   await expect(page.getByText("Sources not recorded")).toBeVisible();
   await expect(page.getByText("No lists or tags").first()).toBeVisible();

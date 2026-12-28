@@ -1,34 +1,34 @@
 #activitySection {
-    --edge: var(--na-border);
-    --wash: var(--na-surface-raised);
-    padding: 16px clamp(12px, 2vw, 28px) 28px !important;
-    color: var(--na-text-secondary);
+    --edge: var(--color-edge);
+    --wash: var(--color-raised);
+    padding: 16px clamp(12px, 2vw, 28px) 28px;
+    color: var(--color-secondary);
     font-variant-numeric: tabular-nums;
 }
-#activitySection [hidden] {display: none !important}
+#activitySection [hidden] {display: none}
 #activitySection :is(button,input,select) {
     font: inherit;
     min-width: 0;
     max-width: 100%;
     box-sizing: border-box;
     color: inherit;
-    background: var(--na-canvas-elevated);
-    border: 1px solid var(--na-border-strong);
+    background: var(--color-elevated);
+    border: 1px solid var(--color-strong);
     border-radius: 8px;
 }
 #activitySection button {cursor: pointer}
 #activitySection button:disabled {cursor: default}
 #activitySection :is(button,input,select):focus-visible {
-    outline: 2px solid var(--na-accent) !important;
+    outline: 2px solid var(--color-accent);
     outline-offset: 2px;
 }
 #activitySection button.sa-primary {
-    background: var(--na-accent) !important;
-    color: var(--na-canvas) !important;
-    border-color: transparent !important;
+    background: var(--color-accent);
+    color: var(--color-canvas);
+    border-color: transparent;
 }
 #activitySection button.sa-primary:hover:not(:disabled) {filter: brightness(1.1)}
-#activitySection a {color: var(--na-accent); text-underline-offset: .2em}
+#activitySection a {color: var(--color-accent); text-underline-offset: .2em}
 .sa-wrap {
     container-type: inline-size;
     max-width: 1450px;
@@ -42,27 +42,27 @@
     gap: 8px;
     flex-wrap: wrap;
 }
-#activitySection .sa-wrap :is(button,input,select) {
+#activitySection .sa-wrap :where(button,input,select) {
     min-height: 34px;
-    padding: 6px 10px !important;
-    font-size: 13px !important;
+    padding: 6px 10px;
+    font-size: 13px;
 }
 #activitySection .sa-wrap button {
-    border-radius: 999px !important;
-    font-weight: 550 !important;
+    border-radius: 999px;
+    font-weight: 550;
     white-space: nowrap;
 }
 #activitySection .sa-wrap select {
     text-overflow: ellipsis;
-    padding-right: 28px !important;
+    padding-right: 28px;
 }
 .sa-connection {position: relative; min-width: 0; max-width: 40%}
 .sa-connection img {position: absolute; top: 50%; left: 10px; transform: translateY(-50%); pointer-events: none}
-#activitySection #sa-instance {padding-left: 35px !important}
+#activitySection #sa-instance {padding-left: 35px}
 #sa-reload {margin-left: auto}
 #sa-message:not(:empty), #sa-feedback:not(:empty) {margin: 10px 0; line-height: 1.5}
 #sa-metrics, .sa-ledger {
-    background: var(--na-surface);
+    background: var(--color-panel);
     border: 1px solid var(--edge);
     border-radius: 12px;
 }
@@ -80,7 +80,7 @@
     font-size: 24px;
     font-weight: 650;
     line-height: 1.25;
-    color: var(--na-text);
+    color: var(--color-main);
 }
 #sa-toggle {display: none}
 #sa-query {flex: 2 1 200px}
@@ -88,7 +88,7 @@
 #sa-options select {flex: 1 1 110px}
 #sa-count, #sa-title {margin: 0 auto 0 0}
 .sa-pagination {margin: 10px 0}
-#sa-note, #sa-count, #activitySection small {font-size: 12px; color: var(--na-text-muted)}
+#sa-note, #sa-count, #activitySection small {font-size: 12px; color: var(--color-muted)}
 #sa-note {margin: 10px 0}
 #activitySection small {display: block; margin-top: .2rem}
 
@@ -101,10 +101,10 @@
 }
 .sa-ledger thead th {
     position: sticky;
-    top: var(--na-topbar-height);
+    top: 0;
     z-index: 1;
-    background: var(--na-surface);
-    color: var(--na-text-muted);
+    background: var(--color-panel);
+    color: var(--color-muted);
     font-size: 12px;
 }
 .sa-ledger thead th:first-child {width: 31%; border-top-left-radius: 12px}
@@ -121,13 +121,12 @@
 .sa-ledger tr > :last-child {padding-right: 14px; text-align: right}
 .sa-ledger tbody :is(th,td) {border-top: 1px solid var(--edge)}
 .sa-ledger tbody tr:is(:hover,:focus-within) {background: var(--wash)}
-.sa-ledger .sa-movie {color: var(--na-text); font-weight: 550; text-align: left}
-.sa-sources, .sa-time, .sa-year {font-size: 12px; color: var(--na-text-muted); font-weight: 400}
-/* The legacy table reset forces visible overflow on every cell. */
+.sa-ledger .sa-movie {color: var(--color-main); font-weight: 550; text-align: left}
+.sa-sources, .sa-time, .sa-year {font-size: 12px; color: var(--color-muted); font-weight: 400}
 .sa-movie, .sa-profile, .sa-sources {
     min-width: 0;
     white-space: nowrap;
-    overflow: hidden !important;
+    overflow: hidden;
     text-overflow: ellipsis;
 }
 .sa-badge {
@@ -138,23 +137,23 @@
     font-weight: 500;
     padding: 2px 8px;
     border-radius: 999px;
-    color: var(--na-accent);
+    color: var(--color-accent);
     background: color-mix(in srgb, currentColor 10%, transparent);
 }
 .sa-badge::before {content: ""; width: 6px; height: 6px; flex-shrink: 0; border-radius: 50%; background: currentColor}
-.sa-badge[data-state="Imported"] {color: var(--na-success)}
+.sa-badge[data-state="Imported"] {color: var(--color-success)}
 .sa-badge:is([data-state="In progress"],[data-state="Grabbed"]) {color: #5bc9fa}
-.sa-badge:is([data-state="Budget reached"],[data-state="Unconfirmed"]) {color: var(--na-warning)}
-.sa-badge[data-state="Failed"] {color: var(--na-danger)}
+.sa-badge:is([data-state="Budget reached"],[data-state="Unconfirmed"]) {color: var(--color-warning)}
+.sa-badge[data-state="Failed"] {color: var(--color-danger)}
 #activitySection .sa-actions button, #activitySection .sa-pagination button {
     min-height: 28px;
-    padding: 4px 9px !important;
-    font-size: 12px !important;
+    padding: 4px 9px;
+    font-size: 12px;
 }
 #activitySection .sa-interactive {
-    background: transparent !important;
-    border-color: transparent !important;
-    color: var(--na-accent) !important;
+    background: transparent;
+    border-color: transparent;
+    color: var(--color-accent);
     margin-right: 4px;
 }
 #activitySection .sa-interactive:hover {text-decoration: underline}
@@ -217,7 +216,7 @@
         white-space: normal;
     }
     .sa-profile {grid-area: profile; font-size: 12px}
-    #sa-rows .sa-sources {grid-area: sources; padding-left: 6px; border-left: 1px solid var(--na-border-strong)}
+    #sa-rows .sa-sources {grid-area: sources; padding-left: 6px; border-left: 1px solid var(--color-strong)}
     .sa-status {grid-area: status; justify-self: end}
     .sa-badge {padding-inline: 6px}
     .sa-time {grid-area: time; justify-self: end}
@@ -225,10 +224,10 @@
     #activitySection .sa-actions .sa-details {
         width: 100%;
         height: 100%;
-        background: transparent !important;
-        border: 0 !important;
-        border-radius: 8px !important;
-        font-size: 0 !important;
+        background: transparent;
+        border: 0;
+        border-radius: 8px;
+        font-size: 0;
         text-align: right;
     }
     .sa-details::after {
@@ -236,7 +235,7 @@
         display: inline-block;
         width: 7px;
         height: 7px;
-        border: solid var(--na-text-muted);
+        border: solid var(--color-muted);
         border-width: 2px 2px 0 0;
         transform: rotate(45deg);
     }
@@ -252,14 +251,14 @@
     .sa-connection {max-width: none}
     #sa-instance {width: 100%}
     #sa-reload {margin: 0}
-    #activitySection .sa-wrap :is(button, input, select) {min-height: 38px}
+    #activitySection .sa-wrap :where(button, input, select) {min-height: 38px}
     #sa-metrics span, .sa-time {font-size: 11px}
     .sa-pagination {gap: 5px}
     #sa-count {font-size: 11px}
 }
 @container (max-width: 365px) {
     .sa-connection img {display: none}
-    #activitySection #sa-instance {padding-left: 7px !important}
+    #activitySection #sa-instance {padding-left: 7px}
     #sa-rows tr {padding-inline: 8px 23px}
     .sa-profile, .sa-sources, .sa-badge {font-size: 11px}
     #sa-count {flex: 1}
@@ -271,3 +270,9 @@
 @media (max-width: 600px) {
     #sa-dialog {padding: 0 .85rem .85rem}
 }
+
+#activitySection button:disabled {opacity: .45}
+#activitySection button:hover:not(:disabled,:where(.sa-primary,.sa-interactive)) {background-color: var(--color-soft)}
+#sa-dialog :is(button, input) {padding: 7px 12px}
+#sa-dialog button {border-radius: 999px}
+#sa-dialog small {color: var(--color-secondary)}

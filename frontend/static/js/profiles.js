@@ -1,6 +1,5 @@
-(() => {
-    'use strict';
-    const $ = id => document.getElementById('sp-' + id);
+export function mountProfiles(root, requestWithSession) {
+    const $ = id => root.querySelector('#sp-' + id);
     if (!$('editor')) return;
     const templates = {
         radarr: {
@@ -43,7 +42,7 @@
     }
     async function request(path, method = 'GET', body) {
         const suffix = path === null ? '' : '/' + current.app + path + '?instance=' + encodeURIComponent(current.instance);
-        const res = await fetch('/api/profiles' + suffix, {
+        const res = await requestWithSession('/api/profiles' + suffix, {
             method, headers: {'Content-Type':'application/json'}, body: body && JSON.stringify(body)
         });
         const data = await res.json();
@@ -244,7 +243,6 @@
         plan=data.plan;selected=plan.profiles.find(p=>p.id===id);
         dirty=false;message('Plan saved');draw();
     });
-    window.addEventListener('beforeunload',event=>{if(dirty){event.preventDefault();event.returnValue=true;}});
-    window.addEventListener('profiles:open',()=>{if(!dirty)load(Math.max(0,$('instance').selectedIndex));});
-    if (location.hash==='#profiles') load();
-})();
+    load();
+    return () => dirty;
+}

@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { ArrowUpRight, CheckCircle2, Download, Film, Search, TriangleAlert } from "lucide-react";
 import { Panel } from "../../shared/ui/panel";
 import type { Attempt, WindowDays } from "./overview.api";
@@ -24,9 +25,9 @@ export function RecentMovies({
     <Panel
       title="Recent movies"
       action={
-        <a className="link" href={activityPath + "#activity"}>
+        <Link className="link" to={activityPath + "#activity"}>
           Search activity <ArrowUpRight />
-        </a>
+        </Link>
       }
     >
       <table className="overview-table movies" aria-label="Recent movies">
@@ -49,12 +50,12 @@ export function RecentMovies({
             return (
               <tr key={row.id}>
                 <th scope="row">
-                  <a href={activityPath + "&attempt=" + row.id + "#activity"}>
+                  <Link to={activityPath + "&attempt=" + row.id + "#activity"}>
                     <Film size={15} className="text-muted" />
                     <span>
                       {row.title} {row.year ? <small>({row.year})</small> : null}
                     </span>
-                  </a>
+                  </Link>
                 </th>
                 <td className="movie-profile">{row.profile}</td>
                 <td className="movie-sources">{sources(row)}</td>

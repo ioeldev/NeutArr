@@ -88,10 +88,10 @@
   .navigation nav > div + div {
     @apply mt-7;
   }
-  .navigation a {
+  .navigation nav a {
     @apply flex items-center gap-3 text-secondary font-medium min-h-10 rounded-[10px] px-3 mb-1 hover:bg-raised hover:text-main;
   }
-  .navigation a svg {
+  .navigation nav a svg {
     @apply text-muted;
   }
   .navigation a[aria-current] {
@@ -299,7 +299,7 @@
     .mobile-only {
       display: inline-flex;
     }
-    .navigation a {
+    .navigation nav a {
       @apply min-h-11;
     }
     .topbar {
@@ -523,6 +523,91 @@
   @media (max-width: 370px) {
     .refresh > span {
       @apply max-w-[90px] text-right;
+    }
+  }
+}
+
+@layer components {
+  .workspace {
+    @apply grid gap-3.5 max-w-[1480px] mx-auto text-secondary;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px var(--pad) 28px;
+    container-type: inline-size;
+  }
+  .workspace h2,
+  .record b {
+    @apply text-main;
+  }
+  .workspace :is(input:not([type="checkbox"]), select, textarea) {
+    @apply border border-strong rounded-lg bg-elevated text-main text-[13px] min-h-9 min-w-0 max-w-full px-3 py-1.5;
+  }
+  .workspace input[type="checkbox"] {
+    @apply size-4 accent-accent shrink-0;
+  }
+  .workspace :disabled {
+    @apply opacity-60;
+  }
+  .toolbar {
+    @apply flex items-center flex-wrap gap-2.5 text-[13px];
+  }
+  .workspace .toolbar input[type="search"] {
+    @apply flex-1 basis-44;
+  }
+  .workspace .hint {
+    @apply text-[13px] text-muted;
+  }
+  .workspace .panel > .hint {
+    @apply my-3;
+  }
+  .fields {
+    @apply grid gap-x-4 gap-y-3 my-4 text-[13px];
+    grid-template-columns: repeat(auto-fit, minmax(min(218px, 100%), 1fr));
+  }
+  .fields label {
+    @apply grid gap-1.5 min-w-0;
+  }
+  .workspace label:has(input[type="checkbox"]) {
+    @apply flex gap-2 items-center min-h-8;
+  }
+  .fields dt {
+    @apply capitalize text-muted;
+  }
+  .record {
+    @apply py-2.5 border-t text-[13px] wrap-anywhere;
+  }
+  .panel > header + .record {
+    @apply mt-3;
+  }
+  .record:last-child {
+    @apply pb-0;
+  }
+  .record summary {
+    @apply grid items-center gap-2 hover:text-accent cursor-pointer;
+    grid-template-columns: 2fr 1.2fr 1fr 1fr;
+  }
+  .record summary b::before {
+    content: "›";
+    @apply mr-2 inline-block text-accent;
+  }
+  .record[open] summary b::before {
+    transform: rotate(90deg);
+  }
+  .record time {
+    @apply text-right text-muted;
+  }
+  @container (max-width:680px) {
+    .record summary {
+      grid-template-columns: 1fr auto;
+    }
+    .record summary b {
+      grid-column: 1/-1;
+    }
+    .record time {
+      grid-column: 1/-1;
+      text-align: left;
+    }
+    .workspace .toolbar input[type="search"] {
+      flex-basis: 100%;
     }
   }
 }

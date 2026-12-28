@@ -1,6 +1,5 @@
-(() => {
-    'use strict';
-    const $ = id => document.getElementById('sa-' + id);
+export function mountActivity(root, requestWithSession) {
+    const $ = id => root.querySelector('#sa-' + id);
     const dialog = $('dialog');
     if (!dialog) return;
     const filters = {profile:'All profiles', list:'All lists', tag:'All tags', status:'All statuses'};
@@ -25,7 +24,7 @@
     const selected = () => connections.find(c => c.instance === $('instance').value);
     const url = (suffix='') => '/api/activity/radarr' + suffix + '?instance=' + encodeURIComponent(selected().instance);
     async function request(path, body) {
-        const response = await fetch(path, body ? {
+        const response = await requestWithSession(path, body ? {
             method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)
         } : {});
         const data = await response.json();
@@ -342,6 +341,5 @@
     for (const key of ['query',...Object.keys(filters)]) $(key).oninput = () => {page=0;render();};
     $('reload').onclick = () => load();
     $('days').onchange = $('instance').onchange = () => {page=0;load();};
-    window.addEventListener('activity:open',()=>load());
-    if (location.hash === '#activity') load();
-})();
+    load();
+}

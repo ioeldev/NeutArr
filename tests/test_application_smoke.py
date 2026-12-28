@@ -3,7 +3,7 @@ import os
 import sys
 import threading
 import unittest
-from hashlib import sha256
+from tempfile import TemporaryDirectory
 from pathlib import Path
 from unittest.mock import patch
 
@@ -125,47 +125,41 @@ class ApplicationSmokeTests(unittest.TestCase):
         )
         self.assertEqual(setup_response.status_code, 201)
 
-        response = self.client.get("/")
-        self.assertEqual(response.status_code, 200)
-        self.assertIn(b"NeutArr", response.data)
-        for name in ("js/new-main.js", "js/profiles.js", "css/profiles.css", "js/activity.js", "css/activity.css"):
-            with self.subTest(asset=name):
-                content = (_REPO_ROOT / "frontend" / "static" / name).read_bytes()
-                version = sha256(content).hexdigest()[:16]
-                self.assertIn(f'"/static/{name}?v={version}"', response.get_data(as_text=True))
-                self.assertNotIn(f'"/static/{name}"', response.get_data(as_text=True))
+        with TemporaryDirectory() as directory, patch("src.primary.web_server.WEB_DIST", Path(directory)):
+            (Path(directory) / "index.html").write_text('<div id="root"></div>')
+            with self.client.get("/") as response:
+                self.assertEqual(response.status_code, 200)
+                self.assertIn('id="root"', response.text)
 
     def test_overview_entry_and_assets_require_existing_authentication(self):
-        from tempfile import TemporaryDirectory
-
         with TemporaryDirectory() as directory, patch("src.primary.web_server.WEB_DIST", Path(directory)):
             dist = Path(directory)
             client = app.test_client()
             with patch.object(auth_module, "get_current_user", return_value="reviewer"):
                 fallback = client.get("/")
-                self.assertNotIn("/ui/#home", fallback.text)
-                self.assertIn('id="homeSection"', fallback.text)
+                self.assertEqual(fallback.status_code, 503)
+                self.assertNotIn('id="homeSection"', fallback.text)
 
             (dist / "index.html").write_text("<title>Overview</title>")
             (dist / "assets").mkdir()
             (dist / "assets" / "test.js").write_text("export {}")
-            for path in ("/ui/", "/ui/assets/test.js"):
+            for path in ("/", "/assets/test.js"):
                 with patch.object(auth_module.auth_config, "has_users", return_value=False):
                     self.assertEqual(client.get(path).location, "/setup")
                 with patch.object(auth_module.auth_config, "has_users", return_value=True):
                     self.assertEqual(client.get(path).location, "/login")
 
             with patch.object(auth_module, "get_current_user", return_value="reviewer"):
-                home = client.get("/")
-                self.assertTrue(home.cache_control.no_cache)
-                self.assertIn('href="/ui/#home"', home.text)
-                with client.get("/ui/") as response:
+                with client.get("/") as response:
                     self.assertTrue(response.cache_control.no_cache)
                     self.assertIn("Overview", response.text)
-                with client.get("/ui/assets/test.js") as response:
+                for old in ("/ui", "/ui/"):
+                    self.assertEqual(client.get(old + "?days=7").location, "/?days=7")
+                with client.get("/assets/test.js") as response:
                     self.assertEqual(response.text, "export {}")
-                self.assertEqual(client.get("/ui/assets/missing.js").status_code, 404)
-                self.assertEqual(client.post("/ui/").status_code, 405)
+                self.assertEqual(client.get("/assets/missing.js").status_code, 404)
+                self.assertEqual(client.get("/ui/assets/test.js").status_code, 404)
+                self.assertEqual(client.post("/").status_code, 405)
 
     def test_default_config_files_are_valid_json_objects(self):
         defaults_dir = _REPO_ROOT / "src" / "primary" / "default_configs"
@@ -204,11 +198,11 @@ class ApplicationSmokeTests(unittest.TestCase):
 
     def test_required_frontend_assets_exist(self):
         for asset in [
-            _REPO_ROOT / "frontend" / "templates" / "index.html",
-            _REPO_ROOT / "frontend" / "static" / "js" / "new-main.js",
-            _REPO_ROOT / "frontend" / "static" / "js" / "settings_forms.js",
-            _REPO_ROOT / "frontend" / "static" / "css" / "new-style.css",
-            _REPO_ROOT / "frontend" / "static" / "css" / "redesign.css",
+            _REPO_ROOT / "frontend" / "templates" / "login.html",
+            _REPO_ROOT / "frontend" / "templates" / "setup.html",
+            _REPO_ROOT / "frontend" / "static" / "js" / "auth.js",
+            _REPO_ROOT / "frontend" / "static" / "css" / "auth.css",
+            _REPO_ROOT / "frontend" / "static" / "logo" / "neutarr.svg",
         ]:
             with self.subTest(asset=asset.name):
                 self.assertTrue(asset.is_file())

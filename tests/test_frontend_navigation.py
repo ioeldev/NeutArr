@@ -6,61 +6,11 @@ _REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
 class FrontendNavigationTests(unittest.TestCase):
-    def test_shell_exposes_landmarks_and_skip_navigation(self):
-        index = (_REPO_ROOT / "frontend" / "templates" / "index.html").read_text()
-        sidebar = (_REPO_ROOT / "frontend" / "templates" / "components" / "sidebar.html").read_text()
-
-        self.assertIn('class="skip-link" href="#mainContent"', index)
-        self.assertIn('<main class="main-content" id="mainContent" tabindex="-1">', index)
-        self.assertIn('<aside class="sidebar" id="sidebar">', sidebar)
-        self.assertIn('aria-label="Primary navigation"', sidebar)
-
-    def test_primary_navigation_uses_in_page_hash_routes(self):
-        sidebar = (_REPO_ROOT / "frontend" / "templates" / "components" / "sidebar.html").read_text()
-
-        for section in ("home", "apps", "settings", "scheduling", "logs", "history"):
-            with self.subTest(section=section):
-                self.assertIn(f'href="#{section}"', sidebar)
-
-        self.assertNotIn('href="/#', sidebar)
-        self.assertNotIn("function setActiveNavItem()", sidebar)
-
-    def test_main_navigation_owns_accessible_active_state(self):
-        source = (_REPO_ROOT / "frontend" / "static" / "js" / "new-main.js").read_text()
-
-        self.assertIn("const link = e.target.closest('.nav-item, .brand-home-link');", source)
-        self.assertIn("item.removeAttribute('aria-current');", source)
-        self.assertIn("activeNavItem.setAttribute('aria-current', 'page');", source)
-        self.assertIn("document.title = `${newTitle} · NeutArr`;", source)
-        self.assertIn("this.elements.mainContent.scrollTop = 0;", source)
-
-    def test_brand_and_version_badge_are_useful_navigation_links(self):
-        sidebar = (_REPO_ROOT / "frontend" / "templates" / "components" / "sidebar.html").read_text()
-        topbar = (_REPO_ROOT / "frontend" / "templates" / "components" / "topbar.html").read_text()
-        source = (_REPO_ROOT / "frontend" / "static" / "js" / "new-main.js").read_text()
-
-        self.assertIn('href="#home" class="logo-container brand-home-link"', sidebar)
-        self.assertIn('aria-label="Go to NeutArr home"', sidebar)
-        self.assertIn("e.target.closest('.nav-item, .brand-home-link')", source)
-        self.assertIn('id="versionReleaseLink"', topbar)
-        self.assertIn('target="_blank" rel="noopener noreferrer"', topbar)
-        self.assertIn("this.updateVersionReleaseLink(currentVersion);", source)
-        self.assertIn("`${repositoryReleases}/tag/${encodeURIComponent(normalizedVersion)}`", source)
-        self.assertIn("View NeutArr releases on GitHub", source)
-
-    def test_mobile_navigation_is_a_dismissible_inert_drawer(self):
-        index = (_REPO_ROOT / "frontend" / "templates" / "index.html").read_text()
-        topbar = (_REPO_ROOT / "frontend" / "templates" / "components" / "topbar.html").read_text()
-        source = (_REPO_ROOT / "frontend" / "static" / "js" / "new-main.js").read_text()
-
-        self.assertIn('id="sidebarBackdrop"', index)
-        self.assertIn('id="navToggle"', topbar)
-        self.assertIn('aria-controls="sidebar"', topbar)
-        self.assertIn("window.matchMedia('(max-width: 900px)')", source)
-        self.assertIn("this.elements.sidebar.inert =", source)
-        self.assertIn("event.key === 'Escape'", source)
-        self.assertIn("this.trapSidebarFocus(event);", source)
-        self.assertIn("this.elements.navToggle.setAttribute('aria-expanded'", source)
+    def test_only_the_react_shell_is_served_for_authenticated_pages(self):
+        server = (_REPO_ROOT / "src" / "primary" / "web_server.py").read_text()
+        self.assertIn('send_from_directory(WEB_DIST, "index.html")', server)
+        self.assertNotIn('render_template("index.html"', server)
+        self.assertFalse((_REPO_ROOT / "frontend" / "templates" / "index.html").exists())
 
     def test_primary_sections_share_redesign_headings(self):
         components = _REPO_ROOT / "frontend" / "templates" / "components"

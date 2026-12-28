@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { ArrowUpRight } from "lucide-react";
 import { Panel } from "../../shared/ui/panel";
 import { importRate, type Counts } from "./activity-summary";
@@ -12,9 +13,9 @@ export function ProfileBreakdown({ profiles, historyAvailable }: Props) {
     <Panel
       title="Activity by profile"
       action={
-        <a className="link" href="/#profiles">
+        <Link className="link" to="/#profiles">
           Profiles <ArrowUpRight />
-        </a>
+        </Link>
       }
     >
       <div className="breakdown">

@@ -1,6 +1,6 @@
 import { useIsFetching, useQuery, useQueryClient } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react";
-import { useLocation, useNavigate, useSearchParams } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { Button } from "../../shared/ui/button";
 import { Picker } from "../../shared/ui/picker";
 import { Skeleton } from "../../shared/ui/skeleton";
@@ -15,7 +15,6 @@ export function OverviewPage() {
   const isRefreshing = useIsFetching() > 0;
   const [parameters] = useSearchParams();
   const navigate = useNavigate();
-  const { hash } = useLocation();
   const instances = connections.data?.filter((connection) => connection.app === "radarr") ?? [];
   const selected =
     instances.find((connection) => connection.instance === parameters.get("instance")) ?? instances[0];
@@ -25,7 +24,7 @@ export function OverviewPage() {
 
   function selectWindow(instance: string, days: number) {
     const search = new URLSearchParams({ instance, days: String(days) });
-    void navigate({ search: search.toString(), hash });
+    void navigate({ search: search.toString() });
   }
 
   return (
@@ -79,9 +78,9 @@ export function OverviewPage() {
       {connections.isSuccess && !selected ? (
         <p className="panel">
           No Radarr connection yet.{" "}
-          <a className="link" href="/#apps">
+          <Link className="link" to="/#apps">
             Configure Radarr in Apps
-          </a>
+          </Link>
         </p>
       ) : null}
       {selected && !selected.enabled ? (

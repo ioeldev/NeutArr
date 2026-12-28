@@ -1,7 +1,7 @@
 #profilesSection {
-    --sp-edge: rgba(136,150,192,.35);
-    --sp-wash: rgba(126,133,204,.07);
-    --sp-ink: var(--text-color, #e6e9fa);
+    --sp-edge: var(--color-strong);
+    --sp-wash: var(--color-panel);
+    --sp-ink: var(--color-secondary);
     color: var(--sp-ink); overflow-y: auto; padding-bottom: 4rem;
 }
 #profilesSection [hidden] {display:none!important}
@@ -12,12 +12,12 @@
 #profilesSection :where(button,select,input):focus-visible {outline: 2px solid #989bff; outline-offset: 2px}
 #profilesSection option {color:#eef0fa;background:#1a2036}
 #profilesSection input[type=checkbox] {width:1rem;height:1rem;vertical-align:middle;accent-color:#6366f1;margin-right:.32rem}
-#profilesSection button {cursor:pointer;font-weight:600}
+#profilesSection button {cursor:pointer;font-weight:550;border-radius:999px;font-size:13px}
 #profilesSection button:hover {border-color:#9b9eff}
 #profilesSection button:disabled {opacity:.55;cursor:default}
-#profilesSection .sp-primary {background:#5458d6;color:#fff;border-color:transparent}
+#profilesSection .sp-primary {background:var(--color-accent);color:var(--color-canvas);border-color:transparent}
 .sp-wrap {padding: 0 1.25rem 3rem; max-width: 1280px; margin:auto}
-.sp-grid {display:grid;grid-template-columns: minmax(240px, 30%) minmax(0,1fr);gap:1.2rem;align-items:start}
+.sp-grid {display:grid;grid-template-columns: minmax(240px, 30%) minmax(0,1fr);gap:1rem;align-items:start}
 .sp-actions,.sp-bar,.sp-options {display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
 .sp-bar {justify-content:space-between;border-block:1px solid var(--sp-edge);padding:1rem 0}
 #sp-rate {margin-right:auto;font-size:.86rem}
@@ -25,7 +25,7 @@
 .sp-help {margin:.75rem 0 1.4rem}
 #sp-message:not(:empty) {padding:.9rem 0;font-weight:500;overflow-wrap:anywhere}
 #sp-message[data-error=true] {color:#fc9578}
-#sp-list button {display:block;text-align:left;width:100%;margin-top:.65rem;overflow-wrap:anywhere;padding:1rem}
+#sp-list button {display:block;text-align:left;width:100%;margin-top:.5rem;overflow-wrap:anywhere;padding:.75rem;border-radius:12px}
 #sp-list button[aria-pressed=true] {background:rgba(99,102,241,.18);border-color:#898eff}
 #sp-list small {display:block;font-weight:400;margin-top:.32rem}
 .sp-panel {padding:1.25rem;border-radius:1rem;border:1px solid var(--sp-edge);background:var(--sp-wash);margin-bottom:1rem;overflow-wrap:anywhere}
@@ -46,3 +46,16 @@
     #profilesSection .section-header {flex-wrap:wrap;gap:.9rem}
     #sp-list {max-height:16rem;overflow:auto}
 }
+
+#profilesSection .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem;
+    max-width: 1280px;
+    margin: auto;
+}
+
+#profilesSection :where(input, select) {background-color: var(--color-elevated)}
+#profilesSection :where(h3, strong) {color: var(--color-main)}
+#profilesSection .sp-actions {min-width: 0}

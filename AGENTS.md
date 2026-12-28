@@ -8,7 +8,7 @@ Open the repository root as the project. This fork is based on upstream NeutArr 
 
 Read [the search profile guide](docs/search-profiles.md) and [the agent API guide](llms.txt). If present, read `.agents/deployment.local.md` for this checkout's private deployment references. Keep credentials, raw request headers, private configuration, database files and backups outside Git and build contexts. Keep server-specific notes in ignored local files.
 
-For the React and Vite frontend migration, read [the migration handoff](docs/react-migration.md). It records the single Midnight Indigo theme, Fleet component references and checks for the compact Overview in `web/`. With the client built, `/` opens the Overview and `/#home` opens the legacy dashboard.
+For the React and Vite frontend migration, read [the migration handoff](docs/react-migration.md). It records the single Midnight Indigo theme, Fleet component references and checks for the compact Overview in `web/`. Build the client before serving Flask. Both `/` and `/#home` open the React Overview.
 
 ## Code map
 
@@ -18,7 +18,7 @@ For the React and Vite frontend migration, read [the migration handoff](docs/rea
 - `src/primary/profiles/engine.py` is the shared planner for preview and execution. Preserve priority ordering, overlapping-target deduplication, cooldowns and the distinction between an accepted search and an observed import.
 - `src/primary/background.py` integrates managed profiles into the per-app worker. Keep the existing app and connection switches, hourly budget, queue guard, upgrade schedule and legacy behavior for unmanaged connections. `src/primary/stats_manager.py` owns the shared hourly counter.
 - `src/primary/profiles/routes.py` exposes the authenticated API and `/llms.txt`. Use the connection name exactly and URL-encode it. Fetch the plan revision before PUT. Reconcile a 409 response before saving. Keep credentials in the X-Api-Key header or use a session.
-- The sidebar opens `/#profiles`. Start in `frontend/templates/components/profiles.html`, `frontend/static/js/profiles.js` and `frontend/static/css/profiles.css`. Render Arr names and titles as text. Keep templates, validation and documentation aligned.
+- The sidebar opens `/#profiles`. Start in `web/src/features/profiles/profiles.page.tsx`, `frontend/static/js/profiles.js` and `frontend/static/css/profiles.css`. Render Arr names and titles as text. Keep templates, validation and documentation aligned.
 
 ## Behavior to preserve
 
@@ -53,4 +53,4 @@ Treat source changes, publication and live deployment as separate actions. Follo
 
 ## Search activity
 
-The Radarr view at `/#activity` uses the activity template, stylesheet and vanilla JS client. The authenticated API in `src/primary/profiles/routes.py` is separate from the UI. See `activity.py` for receipt snapshots and history matching and `manual.py` for explicit searches and one-use release selections. Keep the tests in `tests/test_profiles_activity.py` isolated from production. Activity and missing GETs must never search indexers. Interactive lookups consume quota. Confirmed actions can start real downloads. Preserve queue checks, receipt concurrency checks, rejection handling and normal download client policy.
+The Radarr view at `/#activity` uses the React page in `web/src/features/activity/` with the activity stylesheet and JavaScript controller. The authenticated API in `src/primary/profiles/routes.py` is separate from the UI. See `activity.py` for receipt snapshots and history matching and `manual.py` for explicit searches and one-use release selections. Keep the tests in `tests/test_profiles_activity.py` isolated from production. Activity and missing GETs must never search indexers. Interactive lookups consume quota. Confirmed actions can start real downloads. Preserve queue checks, receipt concurrency checks, rejection handling and normal download client policy.

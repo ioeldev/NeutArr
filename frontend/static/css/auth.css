@@ -1,0 +1,33 @@
+:root {
+    color-scheme: dark;
+    font: 14px/1.5 system-ui, sans-serif;
+    color: #f8fafc;
+    background: #080d18;
+}
+* {box-sizing: border-box}
+body {display: grid; min-height: 100dvh; place-items: center; padding: 18px; margin: 0}
+.login-container {width: min(100%, 410px); min-width: 0}
+.login-header {display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 20px}
+.login-logo img {width: 42px; display: block}
+h1 {font-size: 24px; letter-spacing: -.03em; margin: 0}
+h2 {font-size: 18px; font-weight: 600; margin: 0 0 20px}
+.login-form {padding: clamp(18px, 5vw, 28px); background: #111827; border: 1px solid #26344b; border-radius: 16px}
+.form-group {position: relative; margin-bottom: 16px}
+label {display: block; color: #cbd5e1; font-size: 13px; margin-bottom: 6px}
+input,select,button {font: inherit; border-radius: 9px; padding: 10px 12px}
+input,select {background: #0b1220; width: 100%; color: inherit; border: 1px solid #35445f}
+#password {padding-right: 68px}
+:focus-visible {outline: 2px solid #818cf8; outline-offset: 2px}
+button {border: 0; border-radius: 999px; background: #818cf8; color: #080d18; font-weight: 600; cursor: pointer}
+button:disabled {opacity: .6}
+button:hover {filter: brightness(1.1)}
+.login-button {width: 100%; margin-top: 6px}
+.toggle-password {position: absolute; right: 6px; bottom: 4px; background: transparent; color: #818cf8; font-size: 12px}
+.error-message,.warning-text {margin: 12px 0; color: #fb7185}
+.setup-section:not(.active),.error-message {display: none}
+.setup-steps,.form-actions {display: flex; gap: 12px; align-items: center; justify-content: space-between}
+.setup-steps {margin-bottom: 18px; color: #8fa0b7; font-size: 12px}
+.step.active {color: #818cf8}
+.step.completed {color: #34d399}
+.auth-mode-description {font-size: 13px; color: #cbd5e1; margin: 10px 0; overflow-wrap: anywhere}
+.back-button {background: #1b2639; color: #f8fafc}

@@ -29,12 +29,12 @@ jobs:
             --tag "ghcr.io/ioeldev/neutarr:profiles-$GITHUB_SHA" .
       - name: Test candidate in isolation
         run: |
-          node --check frontend/static/js/profiles.js
-          node --check frontend/static/js/activity.js
+          node --input-type=module --check < frontend/static/js/profiles.js
+          node --input-type=module --check < frontend/static/js/activity.js
           docker run --rm --network none --entrypoint sh \
             "ghcr.io/ioeldev/neutarr:profiles-$GITHUB_SHA" -ec '
               test -s web/dist/index.html
-              grep -q /ui/assets/ web/dist/index.html
+              grep -q /assets/ web/dist/index.html
               test ! -e web/node_modules
               test ! -e web/src
             '

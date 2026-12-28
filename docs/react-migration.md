@@ -2,17 +2,15 @@
 
 Use NeutArr’s original **Midnight Indigo** as the only theme. Use Agent Fleet as the reference for component design and interaction. Keep NeutArr’s name, logo, colors and media workflows.
 
-The compact read-only React Overview is the default when the web client is built. Opening `/` or signing in takes you to `/ui/#home`. The Legacy UI link opens `/#home`. Existing links such as `/#profiles` and `/#activity` continue to open the corresponding legacy screens. The legacy sidebar links back to Overview.
+The authenticated application uses one React layout at `/`. The sidebar opens `/#activity`, `/#profiles`, `/#scheduling`, `/#history`, `/#apps`, `/#logs` and `/#settings`. Older bookmarks for `/ui/` redirect to the root, and `#home` opens Overview. Login and setup are standalone Flask forms. Docker includes the compiled Vite client and the assets for authentication, logos and app icons. Build the client before starting Flask from source.
 
-The browser chooses the landing page because URL fragments never reach Flask. Without `web/dist/index.html`, the original dashboard remains available at `/`. Docker builds the client in a separate Bun stage and copies only the compiled assets into the runtime image.
+## Working on the client
 
-## Start the next session here
-
-Review the Overview before migrating Search Activity. Follow [AGENTS.md](../AGENTS.md) and the [project coding guidelines](../.agents/skills/coding-guidelines/SKILL.md). The client uses React Router in data mode with a `/ui` basename. The selected connection and window live in URL search parameters. TanStack Query owns the requests, caches reads for a minute and keeps the activity, plan, status and usage requests independent. Refresh repeats active reads. A movie link opens legacy details by connection, window and receipt ID. Never trigger an interactive search on navigation.
+Follow [AGENTS.md](../AGENTS.md) and the [project coding guidelines](../.agents/skills/coding-guidelines/SKILL.md). React Router tracks the active view and query parameters. TanStack Query caches independent reads. The React pages for profiles and activity mount the existing JavaScript controllers against their own section roots and share session renewal. Keep receipt links read-only and preserve edit guards and confirmations. The scheduler reads names and zero-based connection positions from `/api/scheduler/targets`. Apps and Settings only submit edits on explicit save.
 
 ### Local preview and checks
 
-Use Python 3.12 with the project dependencies and Ruff on PATH. Use Bun for the client and Node for the existing JavaScript checks. From the repository root, the following commands passed on 2026-12-28 with 314 Python tests, 3 Bun tests and 11 Chromium tests.
+Use Python 3.12 with the project dependencies and Ruff on PATH. Use Bun for the client and Node for the existing JavaScript checks. Run these checks from the repository root.
 
 ```bash
 ruff check .
@@ -46,7 +44,7 @@ PYTHONPATH=src:tests:. python3 web/tests/server.py
 unset OVERVIEW_TEST_PASSWORD
 ```
 
-For hot reload run `cd web && bun run dev` in another terminal. Vite proxies the legacy UI, assets and API to the fixture on port 19705. Open `/ui/#home` on Vite’s loopback origin.
+For hot reload run `cd web && bun run dev` in another terminal. Vite proxies authentication, static assets and API calls to the fixture on port 19705. Open `/` on Vite’s loopback origin.
 
 Read [the profile and activity guide](search-profiles.md) and [the API notes](../llms.txt). Use the existing authentication, API, scheduler and storage. The UI migration leaves download policies, Sonarr automation and profile settings alone. No uncached grab option is planned here.
 
@@ -64,7 +62,7 @@ The source of truth is the default `:root` block in [redesign.css](../frontend/s
 | Success, warning, danger | `#34d399`, `#fbbf24`, `#fb7185` |
 
 - Keep the [NeutArr mark](../frontend/static/logo/neutarr.svg). Use indigo for selected navigation, focus and primary actions. Use text and icons alongside status colors. Check contrast on filled buttons.
-- One theme from first paint, independent of OS preferences. Omit the appearance page, palette picker, light mode, terminal style, density, font and transparency controls. Leave legacy preferences intact while the old UI is available.
+- One theme from first paint, independent of OS preferences. Omit the appearance page, palette picker, light mode, terminal style, density, font and transparency controls. Leave stored preferences intact.
 - Use Fleet’s restrained spacing, compact labels, rounded panels, subtle borders, pill buttons and quiet secondary actions. Start with system sans, tabular figures for counts and monospace for logs. Keep long film and release names readable.
 
 ### Fleet references
@@ -83,7 +81,7 @@ Use React, TypeScript, Vite, Tailwind CSS, Base UI primitives, Lucide icons, Tan
 ## Milestone 1 — shell and read-only Overview
 
 1. Scaffold a separate `web/` client with a lockfile, type checking, tests and a production build. Organize `src/app/` for navigation, `src/shared/ui/` for reusable controls, `src/api/` for typed requests and `src/features/overview/` for the first screen.
-2. Keep the Flask entry point at `/` and the default Overview at `/ui/#home` behind existing authentication. Match Vite’s asset base to the route. Use an isolated Flask configuration and a same-origin development proxy. Leave unmigrated pages reachable via their existing URLs. Keep the two clients’ CSS and JS separate.
+2. Serve the built client directly at `/` with authenticated assets under `/assets/`. Use an isolated Flask configuration and a same-origin development proxy.
 3. Build the sidebar, top bar, connection selector, panel, picker, buttons and loading states needed by Overview. The active page has one heading. Use a compact drawer on phones. Preserve keyboard navigation, Escape, visible focus and focus return.
 4. Show the selected Radarr connection and time window above four metrics — attempts, observed grabs, observed imports and import rate. Follow with an activity trend, a per-profile breakdown and recent movies with links to Search Activity. Show app status and hourly usage separately so their scope is clear.
 5. Handle an empty library, no configured Radarr, a disabled connection, partial service outages, expired sessions and truncated results. Keep successful panels usable when an unrelated request fails. Show the last refresh time. Never present an unavailable count as zero.
@@ -105,7 +103,7 @@ Use URL-encoded instance names and include the connection and window in query ke
 ### Milestone 1 acceptance
 
 - Test with isolated fixtures and the real Flask route contracts. Opening, refreshing or navigating Overview never triggers an indexer search, download, plan save or manual cycle.
-- Verify direct load, reload, browser history, keyboard operation and the route back to legacy pages. Check at 1440, 768, 390 and 320 px with long titles. Include desktop and phone screenshots for review.
+- Verify direct load, reload, browser history, keyboard operation and all sidebar destinations. Check at 1440, 768, 390 and 320 px with long titles. Include desktop and phone screenshots for review.
 - Run the client’s type check, tests and production build. Run the existing isolated Python suite from [AGENTS.md](../AGENTS.md). Check that `/#activity` and `/#profiles` still work. Record exact commands and results for the following session.
 
 ## Following milestones

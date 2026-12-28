@@ -5,6 +5,8 @@ COPY web/package.json web/bun.lock ./
 RUN bun install --frozen-lockfile
 COPY web/index.html web/tsconfig.json web/vite.config.ts ./
 COPY web/src/ ./src/
+COPY frontend/static/js/activity.js frontend/static/js/profiles.js /frontend/static/js/
+COPY frontend/static/css/activity.css frontend/static/css/profiles.css /frontend/static/css/
 RUN bun run --bun typecheck && bun run test && bun run --bun build
 
 FROM python:3.12-slim AS requirements-builder
@@ -52,7 +54,11 @@ WORKDIR /app
 COPY main.py pyproject.toml llms.txt LICENSE ./
 COPY src/ ./src/
 COPY tests/ ./tests/
-COPY frontend/ ./frontend/
+COPY frontend/templates/login.html frontend/templates/setup.html ./frontend/templates/
+COPY frontend/static/js/auth.js ./frontend/static/js/
+COPY frontend/static/css/auth.css ./frontend/static/css/
+COPY frontend/static/logo/ ./frontend/static/logo/
+COPY frontend/static/arrs/ ./frontend/static/arrs/
 COPY --from=web-builder /web/dist/ ./web/dist/
 COPY docker/entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 

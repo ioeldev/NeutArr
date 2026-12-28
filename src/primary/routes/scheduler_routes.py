@@ -10,8 +10,10 @@ from flask import Blueprint, jsonify, request, Response
 from datetime import datetime
 
 # Import the scheduler engine to share validated schedule persistence
+from src.primary import settings_manager
 from src.primary.scheduler_engine import (
     SCHEDULE_FILE,
+    SCHEDULABLE_APP_TYPES,
     ScheduleValidationError,
     get_execution_history,
     load_schedule,
@@ -23,6 +25,18 @@ scheduler_logger = logging.getLogger("scheduler")
 
 # Create blueprint
 scheduler_api = Blueprint("scheduler_api", __name__)
+
+
+@scheduler_api.get("/api/scheduler/targets")
+def schedule_targets():
+    """Expose the engine's exact instance indices without sending credentials."""
+    targets = []
+    for app in SCHEDULABLE_APP_TYPES:
+        settings = settings_manager.load_settings(app, persist_defaults=False)
+        for index, instance in enumerate(settings.get("instances") or []):
+            if isinstance(instance, dict) and instance.get("name"):
+                targets.append(dict(app=app, index=index, name=instance["name"], enabled=bool(instance.get("enabled"))))
+    return jsonify(targets)
 
 
 @scheduler_api.route("/api/scheduler/load", methods=["GET"])

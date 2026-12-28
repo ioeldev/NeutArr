@@ -14,6 +14,6 @@ export default defineConfig({
       url: baseURL + "/api/health",
       stderr: "ignore",
     },
-    { command: "bun run dev --port 15173 --strictPort", url: "http://127.0.0.1:15173/ui/" },
+    { command: "bun run dev --port 15173 --strictPort", url: "http://127.0.0.1:15173/" },
   ],
 });

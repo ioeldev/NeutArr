@@ -6,7 +6,6 @@ Provides a web interface to view logs in real-time, manage settings, and include
 
 import os
 import datetime
-from hashlib import sha256
 import time
 from threading import Lock
 from primary.utils.logger import LOG_DIR, APP_LOG_FILES, MAIN_LOG_FILE  # Import log constants
@@ -26,7 +25,6 @@ import importlib  # Added import
 from pathlib import Path
 from flask import (
     Flask,
-    render_template,
     request,
     jsonify,
     Response,
@@ -111,29 +109,23 @@ app.before_request(authenticate_request)
 WEB_DIST = Path(__file__).resolve().parents[2] / "web" / "dist"
 
 
+@app.get("/ui")
 @app.get("/ui/")
-def overview():
-    response = send_from_directory(WEB_DIST, "index.html")
-    response.cache_control.no_cache = True
-    return response
+def redirect_overview():
+    # Keep bookmarked window and connection selections on the canonical origin.
+    return redirect(
+        url_for("home") + ("?" + request.query_string.decode("latin1") if request.query_string else ""), code=308
+    )
 
 
-@app.get("/ui/assets/<filename>")
-def overview_asset(filename):
+@app.get("/assets/<filename>")
+def web_asset(filename):
     return send_from_directory(WEB_DIST / "assets", filename)
-
-
-# A cached pre-upgrade router cannot open the new sidebar entry. Fingerprint
-# the bundled files once per process so each changed asset gets a fresh URL.
-_ASSET_VERSIONS = {
-    name: sha256((Path(static_dir) / name).read_bytes()).hexdigest()[:16]
-    for name in ("js/new-main.js", "js/profiles.js", "css/profiles.css", "js/activity.js", "css/activity.css")
-}
 
 
 @app.context_processor
 def inject_template_globals():
-    return {"instance_storage_key": INSTANCE_STORAGE_KEY, "asset_versions": _ASSET_VERSIONS}
+    return {"instance_storage_key": INSTANCE_STORAGE_KEY}
 
 
 # Removed MAIN_PID and signal-related code
@@ -171,8 +163,9 @@ ALL_APP_LOG_FILES = list(KNOWN_LOG_FILES.values())  # List of all individual log
 
 @app.route("/")
 def home():
-    overview_url = url_for("overview", _anchor="home") if (WEB_DIST / "index.html").is_file() else None
-    response = app.make_response(render_template("index.html", overview_url=overview_url))
+    if not (WEB_DIST / "index.html").is_file():
+        return "NeutArr web client unavailable. Run bun run build in web/.", 503
+    response = send_from_directory(WEB_DIST, "index.html")
     response.cache_control.no_cache = True
     return response
 
@@ -542,8 +535,6 @@ def handle_app_settings(app_name):
         if validation_error:
             return jsonify({"success": False, "error": validation_error}), 400
 
-        web_logger.debug(f"Received {app_name} settings save request: {data}")
-
         # Clean URLs in the data before saving
         if "instances" in data and isinstance(data["instances"], list):
             for instance in data["instances"]:
@@ -553,8 +544,6 @@ def handle_app_settings(app_name):
         elif "api_url" in data and data["api_url"]:
             # For apps that don't use instances array
             data["api_url"] = data["api_url"].strip().rstrip("/").rstrip("\\")
-
-        web_logger.debug(f"Cleaned {app_name} settings before saving: {data}")
 
         # Save the app settings
         success = settings_manager.save_settings(app_name, data)
