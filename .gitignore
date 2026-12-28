@@ -231,3 +231,5 @@ cython_debug/
 
 # NeutArr runtime config (contains API keys, user data — never commit)
 config/
+# Local Codex deployment notes
+.agents/*.local.md

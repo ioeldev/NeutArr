@@ -12,3 +12,5 @@ config
 .coverage
 .coverage.*
 htmlcov
+
+.agents/*.local.md
