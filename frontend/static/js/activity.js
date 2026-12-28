@@ -8,6 +8,7 @@
     const when = seconds => date.format(seconds * 1000);
     const pageSize = 25;
     let connections = [], rows = [], page = 0, loading = false, submitting = false;
+    let overview = location.hash === '#activity' ? new URLSearchParams(location.search) : null;
     const node = (tag, text, cls) => {
         const el = document.createElement(tag);
         if (text !== undefined) el.textContent = text;
@@ -116,11 +117,18 @@
         $('content').hidden = true;
         for (const id of ['instance','days','reload']) $(id).disabled = true;
         try {
-            const previous = $('instance').value;
+            const previous = overview?.get('instance') || $('instance').value;
             connections = (await request('/api/profiles')).filter(c => c.app === 'radarr');
             $('instance').replaceChildren(...connections.map(c => new Option(c.instance,c.instance)));
             if (!connections.length) throw new Error('Configure Radarr to see movie searches.');
+            if (overview?.has('instance') && !connections.some(c => c.instance === previous)) {
+                overview = null;
+                throw new Error('That Radarr connection is unavailable. Select another connection and refresh.');
+            }
             if (connections.some(c => c.instance === previous)) $('instance').value = previous;
+            if (overview?.get('days') === '7') $('days').value = '7';
+            const attempt = overview?.get('attempt');
+            overview = null;
             const data = await request(url()+'&days='+$('days').value);
             rows = data.rows;
             $('message').textContent = [message,...data.warnings,
@@ -131,6 +139,8 @@
             render();
             $('content').hidden = false;
             $('missing').disabled = !selected().enabled;
+            const linkedRow = attempt && rows.find(row => String(row.id) === attempt);
+            if (linkedRow) details(linkedRow);
         } catch (e) {
             $('message').textContent = [message,e.message].filter(Boolean).join(' ');
         } finally {

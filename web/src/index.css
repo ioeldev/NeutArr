@@ -1,0 +1,396 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #080d18;
+  --color-elevated: #0b1220;
+  --color-sidebar: #0b1120;
+  --color-panel: #111827;
+  --color-raised: #162033;
+  --color-soft: #1b2639;
+  --color-edge: #26344b;
+  --color-strong: #35445f;
+  --color-main: #f8fafc;
+  --color-secondary: #cbd5e1;
+  --color-muted: #8fa0b7;
+  --color-accent: #818cf8;
+  --color-indigo: #6366f1;
+  --color-success: #34d399;
+  --color-warning: #fbbf24;
+  --color-danger: #fb7185;
+  --color-grab: #5bc9fa;
+}
+
+@layer base {
+  * {
+    @apply border-edge;
+  }
+  body {
+    @apply bg-canvas text-main font-sans text-sm tabular-nums;
+    color-scheme: dark;
+  }
+  #root {
+    isolation: isolate;
+  }
+  button:enabled,
+  [role="option"] {
+    cursor: pointer;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+  h1 {
+    @apply font-semibold text-xl tracking-tight;
+  }
+  h2 {
+    @apply font-semibold text-base tracking-tight;
+  }
+  svg,
+  img {
+    flex-shrink: 0;
+  }
+  b {
+    font-weight: 600;
+  }
+}
+
+@layer components {
+  .control {
+    @apply inline-flex justify-center items-center gap-2 min-h-9 rounded-full px-3.5 text-[13px] font-medium transition-colors disabled:opacity-60;
+  }
+  .control svg,
+  .navigation svg {
+    @apply size-[18px];
+  }
+  .primary {
+    @apply bg-accent text-canvas hover:brightness-110;
+  }
+  .outline-button {
+    @apply border border-strong bg-panel hover:bg-soft;
+  }
+  .ghost {
+    @apply text-secondary px-2.5 hover:text-main hover:bg-soft;
+  }
+  .link {
+    @apply inline-flex items-center gap-1 text-[13px] font-medium text-accent hover:underline;
+  }
+  .link svg {
+    @apply size-4;
+  }
+  .navigation {
+    @apply flex flex-col gap-6 h-full overflow-y-auto p-4;
+  }
+  .brand {
+    @apply flex items-center gap-2.5 px-2 py-1 font-bold text-[22px] tracking-tight;
+  }
+  .navigation h2 {
+    @apply uppercase text-muted text-[11px] tracking-[.12em] mb-2 px-3;
+  }
+  .navigation nav > div + div {
+    @apply mt-7;
+  }
+  .navigation a {
+    @apply flex items-center gap-3 text-secondary font-medium min-h-10 rounded-[10px] px-3 mb-1 hover:bg-raised hover:text-main;
+  }
+  .navigation a svg {
+    @apply text-muted;
+  }
+  .navigation a[aria-current] {
+    @apply bg-indigo/15 text-accent;
+  }
+  .navigation a[aria-current] svg {
+    @apply text-accent;
+  }
+  .navigation footer {
+    @apply border-t pt-3;
+  }
+  .resize {
+    @apply absolute top-0 -right-1 w-2 h-full cursor-col-resize touch-none hover:bg-accent/40;
+  }
+  main {
+    --pad: clamp(20px, 2.4vw, 40px);
+    position: relative;
+  }
+  .topbar {
+    @apply flex items-center gap-4 h-16 border-b bg-elevated;
+    padding-inline: calc(var(--pad) - 10px);
+  }
+  .refresh {
+    @apply absolute top-0 h-16 flex items-center gap-4 text-xs text-muted;
+    right: var(--pad);
+  }
+  .refresh button {
+    @apply text-secondary;
+  }
+  .refresh svg {
+    @apply size-[15px];
+  }
+  .mobile-only {
+    display: none;
+  }
+  .overview {
+    @apply grid max-w-[1480px] mx-auto gap-5;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 24px var(--pad) 40px;
+  }
+  .filters {
+    @apply flex flex-wrap items-center justify-between gap-3;
+  }
+  .filters .control {
+    @apply text-sm h-10 gap-2.5;
+  }
+  .segments {
+    @apply inline-flex p-1 rounded-full border bg-panel text-muted font-medium text-[13px];
+  }
+  .segments button {
+    @apply rounded-full px-4 py-1.5 hover:text-main;
+  }
+  .segments [aria-pressed="true"] {
+    @apply bg-accent text-canvas hover:text-canvas font-semibold;
+  }
+  .notice {
+    @apply p-3 rounded-xl text-warning border border-warning/40 bg-warning/5;
+  }
+  .panel {
+    @apply bg-panel border rounded-2xl min-w-0 p-5;
+  }
+  .metrics {
+    @apply grid grid-cols-4 gap-4;
+  }
+  .metrics dt {
+    @apply flex items-center gap-2.5 text-secondary text-[13px] font-medium;
+  }
+  .metrics dt span {
+    @apply inline-flex items-center justify-center size-8 rounded-[10px];
+    background: color-mix(in srgb, currentColor 12%, transparent);
+  }
+  .metrics svg {
+    @apply size-[18px];
+  }
+  .metrics dd {
+    @apply mt-2 text-[32px] leading-tight font-semibold tracking-tight;
+  }
+  .charts {
+    @apply grid gap-5;
+    grid-template-columns: minmax(0, 1.85fr) minmax(280px, 1fr);
+  }
+  .legend {
+    @apply flex flex-wrap gap-3 text-xs text-secondary;
+  }
+  .legend span {
+    @apply flex items-center gap-1.5;
+  }
+  .legend i {
+    @apply size-2 rounded-full;
+  }
+  .plot {
+    @apply relative mt-7 ml-8 mr-2 h-[178px];
+  }
+  .gridline {
+    @apply absolute inset-x-0 border-t border-dashed border-strong;
+  }
+  .gridline span {
+    @apply absolute -translate-y-1/2 right-full pr-2 text-xs text-muted;
+  }
+  .plot svg,
+  .plot input {
+    @apply absolute inset-0 w-full h-full;
+  }
+  .plot input {
+    @apply opacity-0 cursor-crosshair;
+  }
+  .plot:has(:focus-visible) {
+    @apply outline-2 outline-offset-4 outline-accent;
+  }
+  .cursor-line {
+    @apply pointer-events-none absolute top-0 bottom-0 border-l border-muted;
+  }
+  .readout {
+    @apply absolute top-0 rounded-lg bg-elevated border p-2.5 shadow-xl text-xs leading-5 whitespace-nowrap;
+  }
+  .axis {
+    @apply flex justify-between text-xs text-muted mt-3 ml-4;
+  }
+  .breakdown {
+    @apply mt-5 flex flex-col gap-4 overflow-auto max-h-[234px] text-[13px] text-secondary;
+  }
+  .breakdown b {
+    @apply text-main;
+  }
+  .track {
+    @apply bg-edge h-1.5 mt-1.5 rounded-full;
+  }
+  .track span {
+    @apply block bg-accent h-full rounded-full;
+  }
+  .movies {
+    @apply mt-4;
+  }
+  .movie {
+    @apply grid gap-3 items-center py-3 border-t wrap-anywhere text-[13px] text-secondary;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1.2fr) minmax(125px, 0.8fr) 135px;
+  }
+  .movie:last-child {
+    @apply pb-0;
+  }
+  .movie a {
+    @apply inline-flex items-center gap-2.5 text-main font-medium text-sm hover:text-accent;
+  }
+  .movie small,
+  .movie time {
+    @apply text-xs text-muted font-normal;
+  }
+  .source small {
+    @apply block;
+  }
+  .movie time,
+  .movie > span:last-child {
+    @apply text-right;
+  }
+  .movie.headings {
+    @apply border-0 text-muted text-xs py-2;
+  }
+  .badge {
+    @apply inline-flex items-center gap-1.5 w-fit rounded-full px-2.5 py-1 text-xs font-medium;
+    background: color-mix(in srgb, currentColor 10%, transparent);
+  }
+
+  @media (max-width: 1100px) {
+    .panel {
+      @apply p-4;
+    }
+    .metrics {
+      @apply gap-3;
+    }
+    .metrics dt {
+      @apply gap-1.5;
+    }
+    .metrics dt span {
+      @apply size-6;
+    }
+  }
+  @media (max-width: 959px) {
+    .desktop-only {
+      display: none;
+    }
+    .mobile-only {
+      display: inline-flex;
+    }
+    .navigation a {
+      @apply min-h-11;
+    }
+    .topbar {
+      @apply gap-1;
+    }
+  }
+  @media (max-width: 790px) {
+    .charts {
+      @apply grid-cols-1;
+    }
+    .metrics {
+      @apply grid-cols-2;
+    }
+    .movie {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 5px 8px;
+    }
+    .movie.headings {
+      display: none;
+    }
+    .movie a {
+      @apply text-[13px];
+    }
+    .movie a svg {
+      display: none;
+    }
+    .movie .source {
+      grid-row: 2;
+      @apply text-xs;
+    }
+    .movie .badge {
+      @apply justify-self-end;
+    }
+  }
+  @media (max-width: 639px) {
+    main {
+      --pad: 14px;
+    }
+    h1 {
+      @apply text-base;
+    }
+    .topbar,
+    .refresh {
+      @apply h-14;
+    }
+    .refresh {
+      @apply gap-2 text-[11px];
+    }
+    .refresh .control {
+      @apply px-2.5;
+    }
+    .overview,
+    .charts {
+      @apply gap-3;
+    }
+    .overview {
+      @apply pt-4;
+    }
+    .metrics .panel {
+      @apply p-3;
+    }
+    .metrics dt {
+      @apply text-xs;
+    }
+    .metrics dd {
+      @apply text-2xl;
+    }
+    .filters .control {
+      @apply w-full justify-start;
+    }
+    .filters .control svg {
+      @apply ml-auto;
+    }
+    .filters .control,
+    .control,
+    .segments {
+      @apply min-h-11;
+    }
+    .segments {
+      @apply w-full;
+    }
+    .segments button {
+      @apply flex-1;
+    }
+    .panel h2 {
+      @apply text-[15px];
+    }
+    .plot {
+      @apply h-36;
+    }
+    .legend {
+      @apply w-full;
+    }
+    .axis {
+      @apply text-[10px];
+    }
+    .readout {
+      @apply text-[10px] px-1;
+    }
+  }
+  @media (max-width: 370px) {
+    .metrics dt span {
+      display: none;
+    }
+    .metrics dt {
+      @apply text-[11px];
+    }
+    .refresh > span {
+      @apply max-w-[90px] text-right;
+    }
+    .movie .badge {
+      @apply px-1.5;
+    }
+    .movie time {
+      @apply max-w-28;
+    }
+  }
+}

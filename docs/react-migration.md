@@ -2,11 +2,49 @@
 
 Use NeutArr’s original **Midnight Indigo** as the only theme. Use Agent Fleet as the reference for component design and interaction. Keep NeutArr’s name, logo, colors and media workflows.
 
-The fork at `f72b7d8` on `ioel/search-profiles` has Search Profiles and Search Activity. It still uses Flask, Jinja templates and vanilla JavaScript. This document describes the planned migration. Check the current tree first and build on the fork so both features survive.
+The fork’s `main` includes Search Profiles and Search Activity at `fb80219`. Milestone 1 on `ioel/react-overview` adds a read-only Overview at `/ui/#home`. Flask still serves the original UI at `/`. The React build is local to the checkout and remains outside the Docker build until cutover.
 
 ## Start the next session here
 
-> Read AGENTS.md and docs/react-migration.md. Implement milestone 1 in the NeutArr checkout. Inspect the sibling agent-fleet project for component references. Build and verify the React shell and read-only Overview with the single Midnight Indigo theme. Keep the existing UI usable. Show desktop and mobile previews and report what is ready for review.
+Review the Overview before migrating Search Activity. Follow [AGENTS.md](../AGENTS.md) and the [project coding guidelines](../.agents/skills/coding-guidelines/SKILL.md). The client uses React Router in data mode with a `/ui` basename. The selected connection and window live in URL search parameters. TanStack Query owns the requests, caches reads for a minute and keeps the activity, plan, status and usage requests independent. Refresh repeats active reads. A movie link opens legacy details by connection, window and receipt ID. Never trigger an interactive search on navigation.
+
+### Local preview and checks
+
+Use Python 3.12 with the project dependencies and Ruff on PATH. Use Bun for the client and Node for the existing JavaScript checks. From the repository root, the following commands passed on 2026-12-28 with 314 Python tests, 3 Bun tests and 9 Chromium tests.
+
+```bash
+ruff check .
+ruff format --check .
+node --check frontend/static/js/profiles.js
+node --check frontend/static/js/activity.js
+(
+  export NEUTARR_CONFIG_DIR="$(mktemp -d)"
+  export STATEFUL_DIR="$NEUTARR_CONFIG_DIR/stateful"
+  PYTHONPATH=src:. python -m unittest discover -s tests
+)
+(
+  cd web
+  bun install --frozen-lockfile
+  bun run typecheck
+  bun run format:check
+  bun run test
+  bun run build
+  bun run test:browser
+)
+```
+
+The browser tests require Chromium. Run `bunx playwright install chromium` from `web/` for a fresh environment or set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to an installed executable. This checkout used an existing Python virtual environment and cached Chromium with its shared libraries. Playwright starts temporary Flask and Vite servers, uses a disposable login and database, and mocks Arr requests. It writes full-page screenshots at 1440, 768, 390 and 320 px under `web/test-results/`.
+
+For manual review, run the following in a terminal from the root with a temporary local password of your choice. The fixture never starts workers. Sign in as `reviewer` at `http://127.0.0.1:19705/login` and open `http://127.0.0.1:19705/ui/#home` after building. Stop the fixture before running browser tests.
+
+```bash
+read -rsp 'Temporary reviewer password ' OVERVIEW_TEST_PASSWORD
+export OVERVIEW_TEST_PASSWORD
+PYTHONPATH=src:tests:. python3 web/tests/server.py
+unset OVERVIEW_TEST_PASSWORD
+```
+
+For hot reload run `cd web && bun run dev` in another terminal. Vite proxies the legacy UI, assets and API to the fixture on port 19705. Open `/ui/#home` on Vite’s loopback origin.
 
 Read [the profile and activity guide](search-profiles.md) and [the API notes](../llms.txt). Use the existing authentication, API, scheduler and storage. The UI migration leaves download policies, Sonarr automation and profile settings alone. No uncached grab option is planned here.
 

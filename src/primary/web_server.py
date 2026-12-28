@@ -108,6 +108,20 @@ app.register_blueprint(profiles_api)
 # Register the authentication check to run before requests
 app.before_request(authenticate_request)
 
+WEB_DIST = Path(__file__).resolve().parents[2] / "web" / "dist"
+
+
+@app.get("/ui/")
+def overview_preview():
+    response = send_from_directory(WEB_DIST, "index.html")
+    response.cache_control.no_cache = True
+    return response
+
+
+@app.get("/ui/assets/<filename>")
+def overview_asset(filename):
+    return send_from_directory(WEB_DIST / "assets", filename)
+
 
 # A cached pre-upgrade router cannot open the new sidebar entry. Fingerprint
 # the bundled files once per process so each changed asset gets a fresh URL.

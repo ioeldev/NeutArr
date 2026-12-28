@@ -233,3 +233,7 @@ cython_debug/
 config/
 # Local Codex deployment notes
 .agents/*.local.md
+
+/web/node_modules/
+/web/test-results/
+/web/playwright-report/

@@ -135,6 +135,30 @@ class ApplicationSmokeTests(unittest.TestCase):
                 self.assertIn(f'"/static/{name}?v={version}"', response.get_data(as_text=True))
                 self.assertNotIn(f'"/static/{name}"', response.get_data(as_text=True))
 
+    def test_overview_entry_and_assets_require_existing_authentication(self):
+        from tempfile import TemporaryDirectory
+
+        with TemporaryDirectory() as directory, patch("src.primary.web_server.WEB_DIST", Path(directory)):
+            dist = Path(directory)
+            (dist / "index.html").write_text("<title>Overview</title>")
+            (dist / "assets").mkdir()
+            (dist / "assets" / "test.js").write_text("export {}")
+            client = app.test_client()
+            for path in ("/ui/", "/ui/assets/test.js"):
+                with patch.object(auth_module.auth_config, "has_users", return_value=False):
+                    self.assertEqual(client.get(path).location, "/setup")
+                with patch.object(auth_module.auth_config, "has_users", return_value=True):
+                    self.assertEqual(client.get(path).location, "/login")
+
+            with patch.object(auth_module, "get_current_user", return_value="reviewer"):
+                with client.get("/ui/") as response:
+                    self.assertTrue(response.cache_control.no_cache)
+                    self.assertIn("Overview", response.text)
+                with client.get("/ui/assets/test.js") as response:
+                    self.assertEqual(response.text, "export {}")
+                self.assertEqual(client.get("/ui/assets/missing.js").status_code, 404)
+                self.assertEqual(client.post("/ui/").status_code, 405)
+
     def test_default_config_files_are_valid_json_objects(self):
         defaults_dir = _REPO_ROOT / "src" / "primary" / "default_configs"
         config_files = sorted(defaults_dir.glob("*.json"))
