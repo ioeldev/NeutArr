@@ -190,7 +190,9 @@
     #sa-reset {grid-column: 1/-1}
     .sa-ledger table, #sa-rows {display: block}
     .sa-ledger thead {
+        display: block;
         position: absolute;
+        overflow: hidden;
         width: 1px;
         height: 1px;
         clip-path: inset(50%);

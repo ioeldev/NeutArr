@@ -422,6 +422,7 @@ test("compact Search activity fits narrow screens and opens details without sear
   for (const width of [1440, 1024, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
     await page.screenshot({ path: info.outputPath("activity-" + width + ".png"), animations: "disabled" });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     expect(
       await page.locator(".sa-wrap").evaluate((wrapper) => wrapper.scrollWidth <= wrapper.clientWidth),
     ).toBe(true);
