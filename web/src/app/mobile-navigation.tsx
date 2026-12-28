@@ -8,9 +8,11 @@ export function MobileNavigation() {
   const [isOpen, setOpen] = useState(false);
   useEffect(() => {
     const desktop = window.matchMedia("(min-width: 960px)");
-    const closeDrawer = () => setOpen(false);
-    desktop.addEventListener("change", closeDrawer);
-    return () => desktop.removeEventListener("change", closeDrawer);
+    const closeOnDesktop = () => {
+      if (desktop.matches) setOpen(false);
+    };
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
   }, []);
 
   return (

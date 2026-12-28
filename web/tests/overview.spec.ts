@@ -10,6 +10,28 @@ test.beforeEach(async ({ page }) => {
   );
 });
 
+test("login opens the compact Overview and legacy home remains accessible", async ({ page, context }) => {
+  await context.clearCookies();
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/login$/);
+  const password = process.env.OVERVIEW_TEST_PASSWORD;
+  if (!password) throw new Error("Missing browser fixture password");
+
+  await page.locator("#username").fill("reviewer");
+  await page.locator("#password").fill(password);
+  await page.locator("#loginButton").click();
+  await expect(page).toHaveURL(/\/ui\/#home$/);
+  await expect(page.getByRole("table", { name: "Activity by profile" })).toBeVisible();
+  await page.getByRole("link", { name: "Legacy UI" }).click();
+  await expect(page.locator("#homeSection")).toBeVisible();
+  await page.reload();
+  await expect(page.locator("#homeSection")).toBeVisible();
+  await page.getByRole("link", { name: "Overview", exact: true }).click();
+  await expect(page).toHaveURL(/\/ui\/#home$/);
+  await page.goBack();
+  await expect(page.locator("#homeSection")).toBeVisible();
+});
+
 test("loads authenticated read-only data, refreshes and fits all widths", async ({ page }, info) => {
   const unexpected: string[] = [];
   page.on("request", (request) => {
@@ -30,12 +52,13 @@ test("loads authenticated read-only data, refreshes and fits all widths", async 
     )
       unexpected.push(path);
   });
-  const response = await page.goto("/ui/#home");
-  expect(response?.headers()["cache-control"]).toContain("no-cache");
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/ui\/#home$/);
   await expect(page.getByText("Activity trend")).toBeVisible();
   await expect(page.getByText("25 / 100")).toBeVisible();
   await expect(page.locator("h1")).toHaveCount(1);
-  await page.reload();
+  const response = await page.reload();
+  expect(response?.headers()["cache-control"]).toContain("no-cache");
   const refresh = page.getByRole("button", { name: "Refresh overview" });
   await expect(refresh).toBeEnabled();
   await Promise.all([page.waitForResponse("**/api/activity/radarr?*"), refresh.click()]);
@@ -114,12 +137,46 @@ test("unavailable hourly counts, truncated activity and missing history are expl
   await page.goto("/ui/");
   await expect(page.getByText(/latest 5,000/)).toBeVisible();
   await expect(page.locator("dd").nth(1)).toHaveText("—");
+  const breakdown = page.getByRole("table", { name: "Activity by profile" });
+  await expect(breakdown.getByRole("cell", { name: "—" })).toHaveCount(5);
   await expect(page.getByText("Unavailable", { exact: true })).toHaveCount(2);
   await expect(page.locator("dd").first()).toHaveText("480");
   await page.route("**/api/activity/radarr?*", (route) => route.fulfill({ status: 502 }));
   await page.getByLabel("Refresh overview").click();
   await expect(page.getByText(/Radarr activity unavailable/)).toBeVisible();
   await expect(page.getByText("1 of 1 connected")).toHaveCount(2);
+});
+
+test("compact tables separate the selected window from all-time runs", async ({ page }) => {
+  await page.goto("/ui/");
+  const breakdown = page.getByRole("table", { name: "Activity by profile" });
+  const recent = breakdown.getByRole("row", { name: /Recent releases/ });
+  await expect(recent.getByRole("cell")).toHaveText(["171", "115", "82", "48.0%"]);
+  const movies = page.getByRole("table", { name: "Recent movies" });
+  await expect(movies.getByRole("rowheader")).toHaveCount(5);
+
+  await page.getByText("Profile runs · All time").click();
+  const runs = page.getByRole("table", { name: "Profile runs, all time" });
+  await expect(runs.getByRole("rowheader")).toHaveCount(5);
+  const allTime = await runs.innerText();
+  await page.getByText("7 days").click();
+  await expect(page.locator("dd").first()).toHaveText("483");
+  expect(await runs.innerText()).toBe(allTime);
+
+  for (const width of [1440, 960, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(movies.getByRole("link", { name: /Arrival/ })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    expect(
+      await page
+        .locator("table")
+        .evaluateAll((tables) =>
+          tables.every(
+            (table) => table.parentElement && table.scrollWidth <= table.parentElement.clientWidth,
+          ),
+        ),
+    ).toBe(true);
+  }
 });
 
 test("no configured Radarr skips activity", async ({ page }) => {
@@ -140,9 +197,11 @@ test("renews an expired session once and returns to login after logout", async (
   });
   await page.goto("/ui/");
   const refresh = page.getByLabel("Refresh overview");
+  await expect(page.getByText("Activity trend")).toBeVisible();
   await expect(refresh).toBeEnabled();
   await context.clearCookies({ name: /^neutarr_token/ });
-  await refresh.click();
+  const [renewal] = await Promise.all([page.waitForResponse("**/api/auth/refresh"), refresh.click()]);
+  expect(renewal.ok()).toBe(true);
   await expect(refresh).toBeEnabled();
   await expect(page.getByText("Activity trend")).toBeVisible();
   expect(renewals).toBe(1);

@@ -107,15 +107,15 @@
     @apply absolute top-0 -right-1 w-2 h-full cursor-col-resize touch-none hover:bg-accent/40;
   }
   main {
-    --pad: clamp(20px, 2.4vw, 40px);
+    --pad: clamp(16px, 2vw, 32px);
     position: relative;
   }
   .topbar {
-    @apply flex items-center gap-4 h-16 border-b bg-elevated;
+    @apply flex items-center gap-4 h-14 border-b bg-elevated;
     padding-inline: calc(var(--pad) - 10px);
   }
   .refresh {
-    @apply absolute top-0 h-16 flex items-center gap-4 text-xs text-muted;
+    @apply absolute top-0 h-14 flex items-center gap-4 text-xs text-muted;
     right: var(--pad);
   }
   .refresh button {
@@ -128,9 +128,10 @@
     display: none;
   }
   .overview {
-    @apply grid max-w-[1480px] mx-auto gap-5;
+    @apply grid max-w-[1480px] mx-auto gap-3.5;
     grid-template-columns: minmax(0, 1fr);
-    padding: 24px var(--pad) 40px;
+    padding: 16px var(--pad) 28px;
+    container-type: inline-size;
   }
   .filters {
     @apply flex flex-wrap items-center justify-between gap-3;
@@ -151,27 +152,29 @@
     @apply p-3 rounded-xl text-warning border border-warning/40 bg-warning/5;
   }
   .panel {
-    @apply bg-panel border rounded-2xl min-w-0 p-5;
+    @apply bg-panel border rounded-xl min-w-0 px-4 py-3;
   }
   .metrics {
-    @apply grid grid-cols-4 gap-4;
+    @apply grid grid-cols-4 px-0;
+  }
+  .metrics > div {
+    @apply px-5;
+  }
+  .metrics > div + div {
+    @apply border-l;
   }
   .metrics dt {
-    @apply flex items-center gap-2.5 text-secondary text-[13px] font-medium;
-  }
-  .metrics dt span {
-    @apply inline-flex items-center justify-center size-8 rounded-[10px];
-    background: color-mix(in srgb, currentColor 12%, transparent);
+    @apply flex items-center gap-2 text-secondary text-xs font-medium;
   }
   .metrics svg {
-    @apply size-[18px];
+    @apply size-4;
   }
   .metrics dd {
-    @apply mt-2 text-[32px] leading-tight font-semibold tracking-tight;
+    @apply mt-1 text-[26px] leading-tight font-semibold tracking-tight;
   }
   .charts {
-    @apply grid gap-5;
-    grid-template-columns: minmax(0, 1.85fr) minmax(280px, 1fr);
+    @apply grid gap-3.5;
+    grid-template-columns: minmax(0, 1.15fr) minmax(410px, 1fr);
   }
   .legend {
     @apply flex flex-wrap gap-3 text-xs text-secondary;
@@ -183,7 +186,7 @@
     @apply size-2 rounded-full;
   }
   .plot {
-    @apply relative mt-7 ml-8 mr-2 h-[178px];
+    @apply relative mt-5 ml-8 mr-2 h-[144px];
   }
   .gridline {
     @apply absolute inset-x-0 border-t border-dashed border-strong;
@@ -210,63 +213,84 @@
   .axis {
     @apply flex justify-between text-xs text-muted mt-3 ml-4;
   }
-  .breakdown {
-    @apply mt-5 flex flex-col gap-4 overflow-auto max-h-[234px] text-[13px] text-secondary;
+  .overview-table {
+    @apply w-full mt-2 text-[13px] text-left text-secondary;
   }
-  .breakdown b {
-    @apply text-main;
+  .overview-table :is(th, td) {
+    @apply py-1.5 px-2 wrap-anywhere;
+  }
+  .overview-table :is(th, td):first-child {
+    @apply pl-0;
+  }
+  .overview-table :is(th, td):last-child {
+    @apply pr-0;
+  }
+  .overview-table thead th {
+    @apply text-muted font-medium text-xs;
+  }
+  .overview-table tbody tr {
+    @apply border-t hover:bg-raised focus-within:bg-raised;
+  }
+  .overview-table tbody th {
+    @apply font-medium text-main;
+  }
+  .overview-table .numeric {
+    @apply text-right whitespace-nowrap;
+  }
+  .breakdown {
+    @apply overflow-auto max-h-[204px] mt-2;
+  }
+  .breakdown table {
+    @apply mt-0;
+  }
+  .breakdown thead {
+    @apply sticky top-0 bg-panel;
+  }
+  .breakdown tbody tr {
+    @apply h-[33px];
+  }
+  .breakdown .numeric,
+  .runs .numeric {
+    width: 15%;
+  }
+  .movies {
+    table-layout: fixed;
+  }
+  .movies thead th:first-child {
+    width: 36%;
+  }
+  .movies thead th:nth-child(4) {
+    width: 152px;
+  }
+  .movies thead th:last-child {
+    width: 125px;
+  }
+  .movies a {
+    @apply flex items-center gap-2 hover:text-accent;
+  }
+  .movies small,
+  .movie-time,
+  .movie-sources {
+    @apply font-normal text-xs text-muted;
+  }
+  .badge {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium;
+    background: color-mix(in srgb, currentColor 10%, transparent);
+  }
+  .apps th {
+    width: 20%;
+  }
+  .apps th:nth-child(2) {
+    width: 30%;
+  }
+  .apps .numeric {
+    width: 30%;
   }
   .track {
-    @apply bg-edge h-1.5 mt-1.5 rounded-full;
+    @apply bg-edge h-1.5 rounded-full flex-1 max-w-36;
   }
   .track span {
     @apply block bg-accent h-full rounded-full;
-  }
-  .movies {
-    @apply mt-4;
-  }
-  .movie {
-    @apply grid gap-3 items-center py-3 border-t wrap-anywhere text-[13px] text-secondary;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1.2fr) minmax(125px, 0.8fr) 135px;
-  }
-  .movie:last-child {
-    @apply pb-0;
-  }
-  .movie a {
-    @apply inline-flex items-center gap-2.5 text-main font-medium text-sm hover:text-accent;
-  }
-  .movie small,
-  .movie time {
-    @apply text-xs text-muted font-normal;
-  }
-  .source small {
-    @apply block;
-  }
-  .movie time,
-  .movie > span:last-child {
-    @apply text-right;
-  }
-  .movie.headings {
-    @apply border-0 text-muted text-xs py-2;
-  }
-  .badge {
-    @apply inline-flex items-center gap-1.5 w-fit rounded-full px-2.5 py-1 text-xs font-medium;
-    background: color-mix(in srgb, currentColor 10%, transparent);
-  }
-
-  @media (max-width: 1100px) {
-    .panel {
-      @apply p-4;
-    }
-    .metrics {
-      @apply gap-3;
-    }
-    .metrics dt {
-      @apply gap-1.5;
-    }
-    .metrics dt span {
-      @apply size-6;
-    }
   }
   @media (max-width: 959px) {
     .desktop-only {
@@ -282,44 +306,201 @@
       @apply gap-1;
     }
   }
-  @media (max-width: 790px) {
+  @container (max-width: 940px) {
+    .metrics > div {
+      @apply px-3;
+    }
+    .charts {
+      grid-template-columns: minmax(0, 1fr) minmax(370px, 1.1fr);
+    }
+    .charts .panel {
+      @apply px-3;
+    }
+    .legend {
+      @apply gap-2;
+    }
+    .breakdown :is(th, td) {
+      @apply px-1;
+    }
+    .movies thead th:first-child {
+      width: 32%;
+    }
+    .movies thead th:nth-child(4) {
+      width: 135px;
+    }
+  }
+  @container (max-width: 710px) {
     .charts {
       @apply grid-cols-1;
     }
     .metrics {
-      @apply grid-cols-2;
+      @apply grid-cols-2 py-0;
     }
-    .movie {
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 5px 8px;
+    .metrics > div {
+      @apply py-2;
     }
-    .movie.headings {
-      display: none;
+    .metrics > div:nth-child(3) {
+      @apply border-l-0;
     }
-    .movie a {
-      @apply text-[13px];
+    .metrics > div:nth-child(n + 3) {
+      @apply border-t;
     }
-    .movie a svg {
-      display: none;
+    .metrics dd {
+      @apply text-[22px] mt-0.5;
     }
-    .movie .source {
-      grid-row: 2;
+    .panel:not(.metrics) {
+      @apply px-3;
+    }
+    .panel h2 {
+      @apply text-[15px];
+    }
+    .plot {
+      @apply h-28;
+    }
+    .overview-table {
       @apply text-xs;
     }
-    .movie .badge {
+    .movies,
+    .movies tbody {
+      display: block;
+    }
+    .movies thead {
+      @apply sr-only;
+    }
+    .movies tbody tr {
+      @apply relative grid items-start gap-x-1.5 gap-y-0.5 py-1.5;
+      grid-template-columns: fit-content(36%) minmax(0, 1fr) auto;
+      grid-template-areas: "title title status" "profile sources time";
+    }
+    .movies tbody :is(th, td) {
+      @apply p-0;
+    }
+    .movies th {
+      grid-area: title;
+      @apply self-center;
+    }
+    .movies a {
+      @apply text-[13px];
+    }
+    .movies a::after {
+      content: "";
+      @apply absolute inset-0;
+    }
+    .movies a svg {
+      display: none;
+    }
+    .movie-status {
+      grid-area: status;
       @apply justify-self-end;
+    }
+    .movie-profile {
+      grid-area: profile;
+    }
+    .movie-sources {
+      grid-area: sources;
+      @apply border-l border-strong pl-1.5!;
+    }
+    .movie-time {
+      grid-area: time;
+      @apply self-start;
+    }
+    .apps :is(td, th),
+    .runs :is(td, th) {
+      @apply px-1;
+    }
+  }
+  @container (max-width: 500px) {
+    .metrics dt {
+      @apply gap-1.5;
+    }
+    .metrics svg {
+      @apply size-3.5;
+    }
+    .overview-table thead th {
+      @apply text-[11px];
+    }
+    .apps .track {
+      display: none;
+    }
+    .apps th img {
+      display: none;
+    }
+    .apps .numeric {
+      width: auto;
+    }
+    .apps thead th:nth-child(2) {
+      width: 40%;
+    }
+    .breakdown .numeric {
+      width: 1%;
+      @apply pl-2;
+    }
+    .breakdown tbody tr {
+      @apply h-7;
+    }
+    .breakdown :is(th, td) {
+      @apply py-1;
+    }
+    .axis {
+      @apply text-[10px];
+    }
+    .readout {
+      @apply text-[10px] px-1;
+    }
+    .badge {
+      @apply px-1.5;
+    }
+    .filters {
+      @apply flex-nowrap gap-2;
+    }
+    .filters .control {
+      @apply text-[13px] gap-1.5 px-2.5;
+    }
+    .segments {
+      @apply shrink-0 text-xs;
+    }
+    .segments button {
+      @apply px-2.5;
+    }
+  }
+  @container (max-width: 350px) {
+    .metrics dt {
+      @apply text-[11px];
+    }
+    .metrics > div {
+      @apply px-2;
+    }
+    .metrics svg {
+      display: none;
+    }
+    .apps .numeric {
+      @apply whitespace-normal;
+    }
+    .breakdown :is(th, td) {
+      @apply text-[11px] px-0.5;
+    }
+    .breakdown .numeric {
+      @apply pl-1;
+    }
+    .movies time {
+      @apply text-[11px];
+    }
+    .filters .control img {
+      display: none;
+    }
+    .segments button {
+      @apply px-2;
+    }
+    .filters .control {
+      @apply px-2 text-xs;
     }
   }
   @media (max-width: 639px) {
     main {
-      --pad: 14px;
+      --pad: 12px;
     }
     h1 {
       @apply text-base;
-    }
-    .topbar,
-    .refresh {
-      @apply h-14;
     }
     .refresh {
       @apply gap-2 text-[11px];
@@ -329,68 +510,19 @@
     }
     .overview,
     .charts {
-      @apply gap-3;
+      @apply gap-2.5;
     }
     .overview {
-      @apply pt-4;
+      @apply pt-3;
     }
-    .metrics .panel {
-      @apply p-3;
-    }
-    .metrics dt {
-      @apply text-xs;
-    }
-    .metrics dd {
-      @apply text-2xl;
-    }
-    .filters .control {
-      @apply w-full justify-start;
-    }
-    .filters .control svg {
-      @apply ml-auto;
-    }
-    .filters .control,
     .control,
     .segments {
       @apply min-h-11;
     }
-    .segments {
-      @apply w-full;
-    }
-    .segments button {
-      @apply flex-1;
-    }
-    .panel h2 {
-      @apply text-[15px];
-    }
-    .plot {
-      @apply h-36;
-    }
-    .legend {
-      @apply w-full;
-    }
-    .axis {
-      @apply text-[10px];
-    }
-    .readout {
-      @apply text-[10px] px-1;
-    }
   }
   @media (max-width: 370px) {
-    .metrics dt span {
-      display: none;
-    }
-    .metrics dt {
-      @apply text-[11px];
-    }
     .refresh > span {
       @apply max-w-[90px] text-right;
-    }
-    .movie .badge {
-      @apply px-1.5;
-    }
-    .movie time {
-      @apply max-w-28;
     }
   }
 }

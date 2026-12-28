@@ -140,10 +140,15 @@ class ApplicationSmokeTests(unittest.TestCase):
 
         with TemporaryDirectory() as directory, patch("src.primary.web_server.WEB_DIST", Path(directory)):
             dist = Path(directory)
+            client = app.test_client()
+            with patch.object(auth_module, "get_current_user", return_value="reviewer"):
+                fallback = client.get("/")
+                self.assertNotIn("/ui/#home", fallback.text)
+                self.assertIn('id="homeSection"', fallback.text)
+
             (dist / "index.html").write_text("<title>Overview</title>")
             (dist / "assets").mkdir()
             (dist / "assets" / "test.js").write_text("export {}")
-            client = app.test_client()
             for path in ("/ui/", "/ui/assets/test.js"):
                 with patch.object(auth_module.auth_config, "has_users", return_value=False):
                     self.assertEqual(client.get(path).location, "/setup")
@@ -151,6 +156,9 @@ class ApplicationSmokeTests(unittest.TestCase):
                     self.assertEqual(client.get(path).location, "/login")
 
             with patch.object(auth_module, "get_current_user", return_value="reviewer"):
+                home = client.get("/")
+                self.assertTrue(home.cache_control.no_cache)
+                self.assertIn('href="/ui/#home"', home.text)
                 with client.get("/ui/") as response:
                     self.assertTrue(response.cache_control.no_cache)
                     self.assertIn("Overview", response.text)

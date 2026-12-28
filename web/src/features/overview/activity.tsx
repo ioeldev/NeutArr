@@ -1,6 +1,5 @@
 import type { UseQueryResult } from "@tanstack/react-query";
-import { ArrowUpRight } from "lucide-react";
-import { Panel } from "../../shared/ui/panel";
+import { ProfileBreakdown } from "./profile-breakdown";
 import { Skeleton } from "../../shared/ui/skeleton";
 import type { Attempt, WindowDays } from "./overview.api";
 import { summarizeActivity } from "./activity-summary";
@@ -50,28 +49,7 @@ export function Activity({
         <>
           <div className="charts">
             <Trend historyAvailable={historyAvailable} buckets={buckets} days={days} truncated={truncated} />
-            <Panel
-              title="Attempts by profile"
-              action={
-                <a className="link" href="/#profiles">
-                  Profiles <ArrowUpRight />
-                </a>
-              }
-            >
-              <div className="breakdown">
-                {profiles.map(([id, profile]) => (
-                  <div key={id}>
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="wrap-anywhere">{profile.name}</span>
-                      <b>{profile.attempts.toLocaleString()}</b>
-                    </div>
-                    <div className="track">
-                      <span style={{ width: (profile.attempts / totals.attempts) * 100 + "%" }} />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </Panel>
+            <ProfileBreakdown profiles={profiles} historyAvailable={historyAvailable} />
           </div>
           <RecentMovies rows={rows} instance={instance} days={days} />
         </>

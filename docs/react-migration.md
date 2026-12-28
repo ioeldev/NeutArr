@@ -2,7 +2,9 @@
 
 Use NeutArr’s original **Midnight Indigo** as the only theme. Use Agent Fleet as the reference for component design and interaction. Keep NeutArr’s name, logo, colors and media workflows.
 
-The fork’s `main` includes Search Profiles and Search Activity at `fb80219`. Milestone 1 on `ioel/react-overview` adds a read-only Overview at `/ui/#home`. Flask still serves the original UI at `/`. Docker builds the preview in a separate Bun stage and copies only the compiled assets into the runtime image.
+The compact read-only React Overview is the default when the web client is built. Opening `/` or signing in takes you to `/ui/#home`. The Legacy UI link opens `/#home`. Existing links such as `/#profiles` and `/#activity` continue to open the corresponding legacy screens. The legacy sidebar links back to Overview.
+
+The browser chooses the landing page because URL fragments never reach Flask. Without `web/dist/index.html`, the original dashboard remains available at `/`. Docker builds the client in a separate Bun stage and copies only the compiled assets into the runtime image.
 
 ## Start the next session here
 
@@ -10,7 +12,7 @@ Review the Overview before migrating Search Activity. Follow [AGENTS.md](../AGEN
 
 ### Local preview and checks
 
-Use Python 3.12 with the project dependencies and Ruff on PATH. Use Bun for the client and Node for the existing JavaScript checks. From the repository root, the following commands passed on 2026-12-28 with 314 Python tests, 3 Bun tests and 9 Chromium tests.
+Use Python 3.12 with the project dependencies and Ruff on PATH. Use Bun for the client and Node for the existing JavaScript checks. From the repository root, the following commands passed on 2026-12-28 with 314 Python tests, 3 Bun tests and 11 Chromium tests.
 
 ```bash
 ruff check .
@@ -35,7 +37,7 @@ node --check frontend/static/js/activity.js
 
 The browser tests require Chromium. Run `bunx playwright install chromium` from `web/` for a fresh environment or set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to an installed executable. This checkout used an existing Python virtual environment and cached Chromium with its shared libraries. Playwright starts temporary Flask and Vite servers, uses a disposable login and database, and mocks Arr requests. It writes full-page screenshots at 1440, 768, 390 and 320 px under `web/test-results/`.
 
-For manual review, run the following in a terminal from the root with a temporary local password of your choice. The fixture never starts workers. Sign in as `reviewer` at `http://127.0.0.1:19705/login` and open `http://127.0.0.1:19705/ui/#home` after building. Stop the fixture before running browser tests.
+For manual review, run the following in a terminal from the root with a temporary local password of your choice. The fixture never starts workers. Sign in as `reviewer` at `http://127.0.0.1:19705/login` after building. The Overview opens automatically. Stop the fixture before running browser tests.
 
 ```bash
 read -rsp 'Temporary reviewer password ' OVERVIEW_TEST_PASSWORD
@@ -81,7 +83,7 @@ Use React, TypeScript, Vite, Tailwind CSS, Base UI primitives, Lucide icons, Tan
 ## Milestone 1 — shell and read-only Overview
 
 1. Scaffold a separate `web/` client with a lockfile, type checking, tests and a production build. Organize `src/app/` for navigation, `src/shared/ui/` for reusable controls, `src/api/` for typed requests and `src/features/overview/` for the first screen.
-2. Keep the current Flask entry point at `/`. A suggested preview route is `/ui/#home`, served behind existing authentication. Match Vite’s asset base to the route. Use an isolated Flask configuration and a same-origin development proxy. Leave unmigrated pages reachable via their existing URLs. Keep the two clients’ CSS and JS separate.
+2. Keep the Flask entry point at `/` and the default Overview at `/ui/#home` behind existing authentication. Match Vite’s asset base to the route. Use an isolated Flask configuration and a same-origin development proxy. Leave unmigrated pages reachable via their existing URLs. Keep the two clients’ CSS and JS separate.
 3. Build the sidebar, top bar, connection selector, panel, picker, buttons and loading states needed by Overview. The active page has one heading. Use a compact drawer on phones. Preserve keyboard navigation, Escape, visible focus and focus return.
 4. Show the selected Radarr connection and time window above four metrics — attempts, observed grabs, observed imports and import rate. Follow with an activity trend, a per-profile breakdown and recent movies with links to Search Activity. Show app status and hourly usage separately so their scope is clear.
 5. Handle an empty library, no configured Radarr, a disabled connection, partial service outages, expired sessions and truncated results. Keep successful panels usable when an unrelated request fails. Show the last refresh time. Never present an unavailable count as zero.

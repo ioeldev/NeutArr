@@ -10,11 +10,19 @@
         <!-- Core Navigation Group -->
         <div class="nav-group nav-group--first">
             <div class="nav-group-title">Core</div>
-            <a href="#home" class="nav-item" id="homeNav" aria-label="Home">
+            {% if overview_url %}
+            <a href="{{ overview_url }}" class="nav-item">
+                <div class="nav-icon-wrapper">
+                    <i class="fas fa-table-cells-large" aria-hidden="true"></i>
+                </div>
+                <span>Overview</span>
+            </a>
+            {% endif %}
+            <a href="#home" class="nav-item" id="homeNav">
                 <div class="nav-icon-wrapper">
                     <i class="fas fa-home" aria-hidden="true"></i>
                 </div>
-                <span>Home</span>
+                <span>{{ "Legacy home" if overview_url else "Home" }}</span>
             </a>
             <a href="#apps" class="nav-item" id="appsNav" aria-label="Apps">
                 <div class="nav-icon-wrapper">

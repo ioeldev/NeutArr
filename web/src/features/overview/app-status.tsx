@@ -10,38 +10,49 @@ export function AppStatus() {
 
   return (
     <Panel title="App status" action={<span className="text-muted text-xs">Across all connections</span>}>
-      <div className="grid gap-6 sm:grid-cols-2 mt-5">
-        {Object.entries({ radarr, sonarr }).map(([app, query]) => {
-          const used = budgets.isSuccess ? budgets.data.caps[app]?.api_hits : undefined;
-          const limit = budgets.data?.limits[app];
-          const cycle = cycles.isSuccess ? cycles.data.cycles[app]?.state : undefined;
-          const usage = used !== undefined && limit !== undefined ? used + " / " + limit : "Unavailable";
+      <table className="overview-table apps" aria-label="App status across all connections">
+        <thead>
+          <tr>
+            <th scope="col">App</th>
+            <th scope="col">Connections</th>
+            <th scope="col">Cycle</th>
+            <th scope="col" className="numeric">
+              Hourly usage
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {Object.entries({ radarr, sonarr }).map(([app, query]) => {
+            const used = budgets.isSuccess ? budgets.data.caps[app]?.api_hits : undefined;
+            const limit = budgets.data?.limits[app];
+            const cycle = cycles.isSuccess ? cycles.data.cycles[app]?.state : undefined;
+            const usage = used !== undefined && limit !== undefined ? used + " / " + limit : "Unavailable";
 
-          return (
-            <div key={app} className="grid gap-2 text-secondary">
-              <div className="flex items-center gap-2">
-                <img width="22" alt="" src={"/static/arrs/48-" + app + ".png"} />
-                <b className="capitalize text-main">{app}</b>
-                <span className="ml-auto">
-                  {query.isPending ? "Checking…" : health(query.isSuccess ? query.data : undefined)}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                Cycle{" "}
-                <span className="capitalize">{cycles.isPending ? "Loading…" : (cycle ?? "Unavailable")}</span>
-              </div>
-              <div className="flex justify-between">
-                Hourly usage <span>{budgets.isPending ? "Loading…" : usage}</span>
-              </div>
-              {used !== undefined && limit !== undefined && limit > 0 ? (
-                <div className="track">
-                  <span style={{ width: Math.min(100, (100 * used) / limit) + "%" }} />
-                </div>
-              ) : null}
-            </div>
-          );
-        })}
-      </div>
+            return (
+              <tr key={app}>
+                <th scope="row">
+                  <span className="flex items-center gap-2 capitalize">
+                    <img width="18" alt="" src={"/static/arrs/48-" + app + ".png"} />
+                    {app}
+                  </span>
+                </th>
+                <td>{query.isPending ? "Checking…" : health(query.isSuccess ? query.data : undefined)}</td>
+                <td className="capitalize">{cycles.isPending ? "Loading…" : (cycle ?? "Unavailable")}</td>
+                <td className="numeric">
+                  <div className="flex items-center justify-end gap-3">
+                    {used !== undefined && limit !== undefined && limit > 0 ? (
+                      <div className="track">
+                        <span style={{ width: Math.min(100, (100 * used) / limit) + "%" }} />
+                      </div>
+                    ) : null}
+                    <span>{budgets.isPending ? "Loading…" : usage}</span>
+                  </div>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
     </Panel>
   );
 }

@@ -1,6 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    {% if overview_url %}
+    <script>
+        // Flask cannot see URL fragments. Keep explicit legacy links on this page.
+        if (!window.location.hash) {
+            const overview = new URL({{ overview_url|tojson }}, window.location.origin);
+            overview.search = window.location.search;
+            window.location.replace(overview);
+        }
+    </script>
+    {% endif %}
     {% include 'components/head.html' %}
     <link rel="stylesheet" href="/static/css/profiles.css?v={{ asset_versions['css/profiles.css'] }}">
     <link rel="stylesheet" href="/static/css/activity.css?v={{ asset_versions['css/activity.css'] }}">

@@ -14,25 +14,42 @@ export function ProfileSchedules({ instance }: { instance: string }) {
       <p className="text-muted my-3 wrap-anywhere">
         {instance} · {plan.managed ? "Managed profiles" : "Legacy scheduling"}
       </p>
-      {plan.profiles.length === 0 ? <p>No profiles saved.</p> : null}
-      {plan.profiles.map((profile) => {
-        const lastRun = runs[profile.id]?.at;
-        const totals = stats[profile.id];
-        return (
-          <div className="flex flex-wrap justify-between gap-2 border-t py-3" key={profile.id}>
-            <b className="wrap-anywhere">
-              {profile.name}
-              {profile.enabled ? null : " · Off"}
-            </b>
-            <span>
-              {lastRun ? "Last run " + new Date(lastRun * 1000).toLocaleString() : "No runs recorded"}
-            </span>
-            <span>
-              {totals?.attempts ?? 0} attempts · {totals?.imported ?? 0} imports
-            </span>
-          </div>
-        );
-      })}
+      {plan.profiles.length === 0 ? (
+        <p>No profiles saved.</p>
+      ) : (
+        <table className="overview-table runs" aria-label="Profile runs, all time">
+          <thead>
+            <tr>
+              <th scope="col">Profile</th>
+              <th scope="col">Last run</th>
+              <th scope="col" className="numeric">
+                Attempts
+              </th>
+              <th scope="col" className="numeric">
+                Imports
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {plan.profiles.map((profile) => {
+              const lastRun = runs[profile.id]?.at;
+              const totals = stats[profile.id];
+
+              return (
+                <tr key={profile.id}>
+                  <th scope="row">
+                    {profile.name}
+                    {profile.enabled ? null : " · Off"}
+                  </th>
+                  <td>{lastRun ? new Date(lastRun * 1000).toLocaleString() : "No runs recorded"}</td>
+                  <td className="numeric">{(totals?.attempts ?? 0).toLocaleString()}</td>
+                  <td className="numeric">{(totals?.imported ?? 0).toLocaleString()}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      )}
     </details>
   );
 }

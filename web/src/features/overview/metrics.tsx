@@ -15,9 +15,9 @@ export function Metrics({ totals, historyAvailable }: { totals: Counts; historyA
   ];
 
   return (
-    <dl className="metrics">
+    <dl className="metrics panel">
       {metrics.map(({ label, value, Icon, color }) => (
-        <div key={label} className="panel">
+        <div key={label}>
           <dt>
             <span className={color}>
               <Icon />

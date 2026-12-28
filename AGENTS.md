@@ -8,7 +8,7 @@ Open the repository root as the project. This fork is based on upstream NeutArr 
 
 Read [the search profile guide](docs/search-profiles.md) and [the agent API guide](llms.txt). If present, read `.agents/deployment.local.md` for this checkout's private deployment references. Keep credentials, raw request headers, private configuration, database files and backups outside Git and build contexts. Keep server-specific notes in ignored local files.
 
-For the React and Vite frontend migration, read [the migration handoff](docs/react-migration.md). It records the single Midnight Indigo theme, Fleet component references and checks for the read-only preview in `web/`.
+For the React and Vite frontend migration, read [the migration handoff](docs/react-migration.md). It records the single Midnight Indigo theme, Fleet component references and checks for the compact Overview in `web/`. With the client built, `/` opens the Overview and `/#home` opens the legacy dashboard.
 
 ## Code map
 

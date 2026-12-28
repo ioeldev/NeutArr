@@ -112,7 +112,7 @@ WEB_DIST = Path(__file__).resolve().parents[2] / "web" / "dist"
 
 
 @app.get("/ui/")
-def overview_preview():
+def overview():
     response = send_from_directory(WEB_DIST, "index.html")
     response.cache_control.no_cache = True
     return response
@@ -171,7 +171,10 @@ ALL_APP_LOG_FILES = list(KNOWN_LOG_FILES.values())  # List of all individual log
 
 @app.route("/")
 def home():
-    return render_template("index.html")
+    overview_url = url_for("overview", _anchor="home") if (WEB_DIST / "index.html").is_file() else None
+    response = app.make_response(render_template("index.html", overview_url=overview_url))
+    response.cache_control.no_cache = True
+    return response
 
 
 @app.route("/user")

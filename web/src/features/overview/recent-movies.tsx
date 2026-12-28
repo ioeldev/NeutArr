@@ -29,36 +29,49 @@ export function RecentMovies({
         </a>
       }
     >
-      <div className="movies">
-        <div className="movie headings">
-          <span>Movie</span>
-          <span>Profile</span>
-          <span>Status</span>
-          <span>Attempted</span>
-        </div>
-        {rows.slice(0, 5).map((row) => {
-          const { Icon, color } = statusStyle(row.status);
-          return (
-            <div key={row.id} className="movie">
-              <a href={activityPath + "&attempt=" + row.id + "#activity"}>
-                <Film size={17} className="text-muted" />
-                <span>
-                  {row.title} {row.year ? <small>({row.year})</small> : null}
-                </span>
-              </a>
-              <div className="source">
-                {row.profile}
-                <small>{sources(row)}</small>
-              </div>
-              <span className={"badge " + color}>
-                <Icon size={13} />
-                {row.status}
-              </span>
-              <time dateTime={new Date(row.at * 1000).toISOString()}>{timestamp.format(row.at * 1000)}</time>
-            </div>
-          );
-        })}
-      </div>
+      <table className="overview-table movies" aria-label="Recent movies">
+        <thead>
+          <tr>
+            <th scope="col">Movie</th>
+            <th scope="col">Profile</th>
+            <th scope="col">Lists &amp; tags</th>
+            <th scope="col">Status</th>
+            <th scope="col" className="numeric">
+              Attempted
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.slice(0, 5).map((row) => {
+            const { Icon, color } = statusStyle(row.status);
+            const attemptedAt = new Date(row.at * 1000);
+
+            return (
+              <tr key={row.id}>
+                <th scope="row">
+                  <a href={activityPath + "&attempt=" + row.id + "#activity"}>
+                    <Film size={15} className="text-muted" />
+                    <span>
+                      {row.title} {row.year ? <small>({row.year})</small> : null}
+                    </span>
+                  </a>
+                </th>
+                <td className="movie-profile">{row.profile}</td>
+                <td className="movie-sources">{sources(row)}</td>
+                <td className="movie-status">
+                  <span className={"badge " + color}>
+                    <Icon size={13} />
+                    {row.status}
+                  </span>
+                </td>
+                <td className="movie-time numeric">
+                  <time dateTime={attemptedAt.toISOString()}>{timestamp.format(attemptedAt)}</time>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
     </Panel>
   );
 }
