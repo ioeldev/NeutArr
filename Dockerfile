@@ -1,3 +1,12 @@
+FROM oven/bun:1.4.4 AS web-builder
+
+WORKDIR /web
+COPY web/package.json web/bun.lock ./
+RUN bun install --frozen-lockfile
+COPY web/index.html web/tsconfig.json web/vite.config.ts ./
+COPY web/src/ ./src/
+RUN bun run --bun typecheck && bun run test && bun run --bun build
+
 FROM python:3.12-slim AS requirements-builder
 
 WORKDIR /app
@@ -39,8 +48,12 @@ ENV PATH="/venv/bin:$PATH"
 
 WORKDIR /app
 
-# Copy application code
-COPY . /app/
+# Keep frontend tooling and dependencies out of the runtime image.
+COPY main.py pyproject.toml llms.txt LICENSE ./
+COPY src/ ./src/
+COPY tests/ ./tests/
+COPY frontend/ ./frontend/
+COPY --from=web-builder /web/dist/ ./web/dist/
 COPY docker/entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 
 # Create non-root user and config directories

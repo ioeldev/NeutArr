@@ -47,7 +47,7 @@ Start with `tests/test_profiles.py` and `tests/test_search_interval_worker.py` f
 
 ## Publication and deployment
 
-The fork workflow `.github/workflows/profiles-ghcr.yml` publishes a Linux amd64 image on pushes to `ioel/search-profiles`. The tag is `ghcr.io/ioeldev/neutarr:profiles-<full commit SHA>`. Verify the workflow, registry digest and OCI revision. The running image can differ from branch HEAD, including after documentation commits.
+The fork workflow `.github/workflows/profiles-ghcr.yml` publishes a Linux amd64 image on pushes to `ioel/search-profiles` or `ioel/react-overview`. The tag is `ghcr.io/ioeldev/neutarr:profiles-<full commit SHA>`. Verify the workflow, registry digest and OCI revision. The running image can differ from branch HEAD, including after documentation commits.
 
 Treat source changes, publication and live deployment as separate actions. Follow the user's requested scope. For an authorized switch, check live mounts and settings, save the outgoing image and a verified stopped snapshot of the complete app data, then recreate only NeutArr. Never share writable production config across instances. Verify health, API access, previous state and first-cycle outcomes before reporting success.
 

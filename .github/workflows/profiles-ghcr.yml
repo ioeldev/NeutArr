@@ -2,7 +2,7 @@ name: Search profiles image
 
 on:
   push:
-    branches: [ioel/search-profiles]
+    branches: [ioel/search-profiles, ioel/react-overview]
   workflow_dispatch:
 
 permissions:
@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   publish:
-    if: github.repository == 'ioeldev/NeutArr' && github.ref == 'refs/heads/ioel/search-profiles'
+    if: github.repository == 'ioeldev/NeutArr' && (github.ref == 'refs/heads/ioel/search-profiles' || github.ref == 'refs/heads/ioel/react-overview')
     permissions:
       contents: read
       packages: write
@@ -31,6 +31,13 @@ jobs:
         run: |
           node --check frontend/static/js/profiles.js
           node --check frontend/static/js/activity.js
+          docker run --rm --network none --entrypoint sh \
+            "ghcr.io/ioeldev/neutarr:profiles-$GITHUB_SHA" -ec '
+              test -s web/dist/index.html
+              grep -q /ui/assets/ web/dist/index.html
+              test ! -e web/node_modules
+              test ! -e web/src
+            '
           docker run --rm --network none --entrypoint python3 \
             -e PYTHONPATH=/app:/app/src -e NEUTARR_CONFIG_DIR=/tmp/neutarr-test \
             -e STATEFUL_DIR=/tmp/neutarr-test/stateful \

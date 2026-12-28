@@ -2,7 +2,7 @@
 
 Use NeutArr’s original **Midnight Indigo** as the only theme. Use Agent Fleet as the reference for component design and interaction. Keep NeutArr’s name, logo, colors and media workflows.
 
-The fork’s `main` includes Search Profiles and Search Activity at `fb80219`. Milestone 1 on `ioel/react-overview` adds a read-only Overview at `/ui/#home`. Flask still serves the original UI at `/`. The React build is local to the checkout and remains outside the Docker build until cutover.
+The fork’s `main` includes Search Profiles and Search Activity at `fb80219`. Milestone 1 on `ioel/react-overview` adds a read-only Overview at `/ui/#home`. Flask still serves the original UI at `/`. Docker builds the preview in a separate Bun stage and copies only the compiled assets into the runtime image.
 
 ## Start the next session here
 
@@ -113,4 +113,4 @@ Use URL-encoded instance names and include the connection and window in query ke
 3. **Remaining screens.** Inventory Apps, Settings, Scheduling, History, Logs, account, login and setup. Preserve connection management, stream cleanup, authentication and existing actions. The single-theme decision applies throughout.
 4. **Cutover.** Build static assets in a Docker build stage and serve them from Flask in the existing container on port 9705. Preserve deep links and API routes. Use content-hashed assets and revalidate the HTML entry point to prevent stale navigation. Verify an upgrade with a warm browser cache. Retire legacy code only after parity checks and a tested fallback.
 
-Keep deployment separate from the UI work. Pushing `ioel/search-profiles` triggers the GHCR workflow. Publishing an image does not switch the running service.
+Keep deployment separate from the UI work. Pushing `ioel/search-profiles` or `ioel/react-overview` triggers the GHCR workflow. Publishing an image does not switch the running service.
