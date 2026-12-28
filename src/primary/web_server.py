@@ -6,6 +6,7 @@ Provides a web interface to view logs in real-time, manage settings, and include
 
 import os
 import datetime
+from hashlib import sha256
 import time
 from threading import Lock
 from primary.utils.logger import LOG_DIR, APP_LOG_FILES, MAIN_LOG_FILE  # Import log constants
@@ -108,9 +109,17 @@ app.register_blueprint(profiles_api)
 app.before_request(authenticate_request)
 
 
+# A cached pre-upgrade router cannot open the new sidebar entry. Fingerprint
+# the bundled files once per process so each changed asset gets a fresh URL.
+_ASSET_VERSIONS = {
+    name: sha256((Path(static_dir) / name).read_bytes()).hexdigest()[:16]
+    for name in ("js/new-main.js", "js/profiles.js", "css/profiles.css")
+}
+
+
 @app.context_processor
 def inject_template_globals():
-    return {"instance_storage_key": INSTANCE_STORAGE_KEY}
+    return {"instance_storage_key": INSTANCE_STORAGE_KEY, "asset_versions": _ASSET_VERSIONS}
 
 
 # Removed MAIN_PID and signal-related code

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     {% include 'components/head.html' %}
-    <link rel="stylesheet" href="/static/css/profiles.css">
+    <link rel="stylesheet" href="/static/css/profiles.css?v={{ asset_versions['css/profiles.css'] }}">
     <title>NeutArr</title>
 </head>
 <body>
@@ -49,7 +49,7 @@
     <script src="/static/js/history.js"></script>
     <!-- Load apps script -->
     <script src="/static/js/apps.js"></script>
-    <script src="/static/js/profiles.js"></script>
+    <script src="/static/js/profiles.js?v={{ asset_versions['js/profiles.js'] }}"></script>
     <!-- Load scheduling script -->
     <script src="/static/js/scheduling.js"></script>
     <!-- Emergency reset button implementation -->

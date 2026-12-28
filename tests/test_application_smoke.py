@@ -3,6 +3,7 @@ import os
 import sys
 import threading
 import unittest
+from hashlib import sha256
 from pathlib import Path
 from unittest.mock import patch
 
@@ -127,6 +128,12 @@ class ApplicationSmokeTests(unittest.TestCase):
         response = self.client.get("/")
         self.assertEqual(response.status_code, 200)
         self.assertIn(b"NeutArr", response.data)
+        for name in ("js/new-main.js", "js/profiles.js", "css/profiles.css"):
+            with self.subTest(asset=name):
+                content = (_REPO_ROOT / "frontend" / "static" / name).read_bytes()
+                version = sha256(content).hexdigest()[:16]
+                self.assertIn(f'"/static/{name}?v={version}"', response.get_data(as_text=True))
+                self.assertNotIn(f'"/static/{name}"', response.get_data(as_text=True))
 
     def test_default_config_files_are_valid_json_objects(self):
         defaults_dir = _REPO_ROOT / "src" / "primary" / "default_configs"
