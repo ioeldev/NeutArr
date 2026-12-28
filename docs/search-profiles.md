@@ -45,6 +45,8 @@ For authenticated API instructions see [llms.txt](../llms.txt). The GitHub workf
 
 Open **Search activity** at `/#activity`. Choose a Radarr connection and the last day or week. The view shows up to 5,000 recent profile and manual attempts. Filter by title, release, indexer, profile, list, tag or status. Counts and import rate apply to the filtered attempts. Repeat attempts for one movie can appear separately.
 
+On small screens, expand **Filters** to choose a profile, list, tag or status. Tap a row to open **Details** and see the full title, sources and event history. Opening details uses no search quota. Eligible attempts offer **Interactive search** inside the dialog.
+
 New attempts save the title, profile, lists and tags at selection time. A movie can belong to several lists. Membership alone does not identify which list originally added a movie. Older attempts use local history for titles when available. They show **Sources not recorded** when no snapshot exists. The page matches grabs, download failures and imports to the latest preceding submission for the same movie. Other activity can produce matching events. **Searched** means Radarr accepted a command. An empty history does not prove a search failed.
 
 - **Interactive search** queries Radarr for releases. Use **Find missing movie** to pick an available monitored movie outside the recent feed. Both the feed and the missing-movie picker are read-only until a search is requested.

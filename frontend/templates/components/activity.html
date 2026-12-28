@@ -1,12 +1,10 @@
-<section id="activitySection" class="content-section">
-    <div class="section-header">
-        <div class="section-heading">
-            <span class="section-kicker">Radarr</span>
-            <h2>Search activity</h2>
-            <p>Follow movie searches from selection to import.</p>
-        </div>
-        <div class="sa-flex">
-            <select id="sa-instance" aria-label="Radarr connection"></select>
+<section id="activitySection" class="content-section" aria-label="Search activity">
+    <div class="sa-wrap">
+        <div class="sa-toolbar">
+            <label class="sa-connection">
+                <img src="/static/arrs/48-radarr.png" width="18" height="18" alt="Radarr">
+                <select id="sa-instance" aria-label="Radarr connection"></select>
+            </label>
             <select id="sa-days" aria-label="Time range">
                 <option value="1">Last 24 hours</option>
                 <option value="7">Last 7 days</option>
@@ -14,28 +12,40 @@
             <button id="sa-reload">Refresh</button>
             <button id="sa-missing" class="sa-primary" disabled>Find missing movie</button>
         </div>
-    </div>
-    <div class="sa-wrap">
         <div id="sa-message" role="status"></div>
         <div id="sa-content" hidden>
             <div id="sa-metrics"></div>
-            <div class="sa-flex sa-filters">
+            <div class="sa-filters">
                 <input type="search" id="sa-query" aria-label="Find a movie or release" placeholder="Find a movie or release">
-                <select id="sa-profile" aria-label="Search profile"></select>
-                <select id="sa-list" aria-label="Import list"></select>
-                <select id="sa-tag" aria-label="Tag"></select>
-                <select id="sa-status" aria-label="Status"></select>
-                <button id="sa-reset">Clear filters</button>
-            </div>
-            <p id="sa-note"></p>
-            <div class="sa-ledger">
-                <div class="sa-grid sa-head"><span>Movie / time</span><span>Profile / sources</span><span>Latest status</span><span>Actions</span></div>
-                <div id="sa-rows"></div>
+                <button id="sa-toggle" aria-controls="sa-options" aria-expanded="false">Filters</button>
+                <div id="sa-options">
+                    <select id="sa-profile" aria-label="Search profile"></select>
+                    <select id="sa-list" aria-label="Import list"></select>
+                    <select id="sa-tag" aria-label="Tag"></select>
+                    <select id="sa-status" aria-label="Status"></select>
+                    <button id="sa-reset">Clear filters</button>
+                </div>
             </div>
             <div class="sa-flex sa-pagination">
                 <span id="sa-count" role="status"></span>
                 <button id="sa-prev">Previous</button><button id="sa-next">Next</button>
             </div>
+            <div class="sa-ledger">
+                <table aria-label="Radarr search attempts">
+                    <thead>
+                        <tr>
+                            <th scope="col">Movie</th>
+                            <th scope="col">Profile</th>
+                            <th scope="col">Lists &amp; tags</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Attempted</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sa-rows"></tbody>
+                </table>
+            </div>
+            <p id="sa-note">Events are matched by movie and time. Lists and tags reflect the search date when recorded. Interactive searches use one search slot.</p>
         </div>
     </div>
     <dialog id="sa-dialog" aria-labelledby="sa-title">

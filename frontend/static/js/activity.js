@@ -4,7 +4,7 @@
     const dialog = $('dialog');
     if (!dialog) return;
     const filters = {profile:'All profiles', list:'All lists', tag:'All tags', status:'All statuses'};
-    const date = new Intl.DateTimeFormat(undefined, {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+    const date = new Intl.DateTimeFormat(undefined, {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
     const when = seconds => date.format(seconds * 1000);
     const pageSize = 25;
     let connections = [], rows = [], page = 0, loading = false, submitting = false;
@@ -44,43 +44,57 @@
     }
 
     function showRow(row) {
-        const article = node('article',undefined,'sa-grid');
-        const movie = node('div');
-        const name = node('strong',title(row));
-        if (row.tmdbId) {
-            const link = node('a');
-            link.href = 'https://www.themoviedb.org/movie/' + encodeURIComponent(row.tmdbId);
-            link.target = '_blank';
-            link.rel = 'noopener noreferrer';
-            link.append(name);
-            movie.append(link);
-        } else movie.append(name);
-        movie.append(node('small',when(row.at)));
-        const source = node('div',row.profile);
-        if (!row.lists) source.append(node('small','Sources not recorded'));
-        else {
-            if (row.lists.length) source.append(node('small',row.lists.join(' · ')));
-            if (row.tags.length) source.append(node('small',row.tags.map(t => '#'+t).join(' ')));
-            if (!row.lists.length && !row.tags.length) source.append(node('small','No lists or tags'));
-        }
-        const state = node('div');
-        const badge = node('span',row.status,'sa-badge');
+        const attempt = node('tr');
+        const movie = node('th', undefined, 'sa-movie');
+        movie.scope = 'row';
+        movie.append(node('span', row.title));
+        if (row.year) movie.append(node('span', ' (' + row.year + ')', 'sa-year'));
+
+        const status = node('td', undefined, 'sa-status');
+        const badge = node('span', row.status, 'sa-badge');
         badge.dataset.state = row.status;
-        state.append(badge);
-        const info = [row.grab?.indexer, row.grab?.quality || row.import?.quality].filter(Boolean).join(' · ');
-        if (info) state.append(node('small',info));
-        if (row.import) state.append(node('small',when(row.import.at)));
-        const actions = node('div',undefined,'sa-actions');
-        if (selected().enabled && row.latest && !row.busy && row.status !== 'Imported') {
-            actions.append(button('Interactive search', () => inspect(row), true));
+        status.append(badge);
+
+        const attempted = node('td', undefined, 'sa-time');
+        const timestamp = node('time', when(row.at));
+        timestamp.dateTime = new Date(row.at * 1000).toISOString();
+        attempted.append(timestamp);
+
+        attempt.append(movie, node('td', row.profile, 'sa-profile'), node('td', sources(row), 'sa-sources'),
+            status, attempted, rowActions(row));
+        return attempt;
+    }
+
+    function sources(row) {
+        if (!row.lists || !row.tags) return 'Sources not recorded';
+
+        return [...row.lists, ...row.tags.map(tag => '#' + tag)].join(' · ') || 'No lists or tags';
+    }
+
+    function canSearch(row) {
+        return selected().enabled && row.latest && !row.busy && row.status !== 'Imported';
+    }
+
+    function rowActions(row) {
+        const actions = node('td', undefined, 'sa-actions');
+        if (canSearch(row)) {
+            const search = button('Interactive search', () => inspect(row));
+            search.className = 'sa-interactive';
+            search.title = 'Search indexers using one hourly slot';
+            actions.append(search);
         }
-        actions.append(button('Details', () => details(row)));
-        article.append(movie,source,state,actions);
-        return article;
+
+        const showDetails = button('Details', () => details(row));
+        showDetails.className = 'sa-details';
+        showDetails.setAttribute('aria-label', 'Details for ' + title(row));
+        actions.append(showDetails);
+        return actions;
     }
 
     function render() {
         const query = $('query').value.toLowerCase().trim();
+        const activeFilters = Object.keys(filters).filter(key => $(key).value).length;
+        $('toggle').textContent = activeFilters ? 'Filters (' + activeFilters + ')' : 'Filters';
         const matches = rows.filter(r =>
             (!$('profile').value || r.profile === $('profile').value) &&
             (!$('list').value || r.lists?.includes($('list').value)) &&
@@ -103,7 +117,14 @@
         const start = page * pageSize;
         const slice = matches.slice(start,start+pageSize);
         $('rows').replaceChildren(...slice.map(showRow));
-        if (!slice.length) $('rows').append(node('p',rows.length ? 'No attempts match these filters.' : 'No movie searches recorded in this period.'));
+        if (!slice.length) {
+            const empty = node('tr');
+            const message = node('td', rows.length ? 'No attempts match these filters.' :
+                'No movie searches recorded in this period.', 'sa-empty');
+            message.colSpan = 6;
+            empty.append(message);
+            $('rows').append(empty);
+        }
         $('count').textContent = matches.length ? (start+1)+'–'+(start+slice.length)+' of '+matches.length+' attempts' : '0 attempts';
         $('prev').disabled = page === 0;
         $('next').disabled = start + pageSize >= matches.length;
@@ -134,7 +155,6 @@
             $('message').textContent = [message,...data.warnings,
                 data.truncated && 'Showing the latest 5,000 attempts.',
                 !selected().enabled && 'Connection disabled. Activity is read only.'].filter(Boolean).join(' ');
-            $('note').textContent = 'Events are matched by movie and time. Lists and tags reflect the search date when recorded. Interactive searches use one search slot.';
             showFilters();
             render();
             $('content').hidden = false;
@@ -161,6 +181,14 @@
         open(row);
         const panel = $('panel');
         panel.append(node('p',row.profile + ' · ' + when(row.at) + ' · ' + row.status));
+        panel.append(node('p', sources(row)));
+        if (row.tmdbId) {
+            const link = node('a', 'View on TMDB');
+            link.href = 'https://www.themoviedb.org/movie/' + encodeURIComponent(row.tmdbId);
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            panel.append(link);
+        }
         if (row.selected) panel.append(node('p','Selected release · ' + row.selected));
         for (const [key,label] of [['grab','Grabbed'],['failure','Failed'],['import','Imported']]) {
             const event = row[key];
@@ -173,7 +201,8 @@
         if (!row.import && !row.grab && !row.failure) panel.append(node('p',
             row.imported ? 'An import was observed earlier. No release details available.' :
             'No matching Radarr events available. A search can finish without a grab.'));
-        if (selected().enabled && row.latest && !row.busy && row.status !== 'Imported') {
+        if (canSearch(row)) {
+            panel.append(node('small', 'Interactive search uses one hourly slot.'));
             const actions = node('p',undefined,'sa-flex');
             actions.append(button('Interactive search',()=>inspect(row),true),button('Search again',()=>confirmAction(row)));
             panel.append(actions);
@@ -299,8 +328,12 @@
     };
     $('close').onclick = () => dialog.close();
     dialog.oncancel = e => {if (submitting) e.preventDefault();};
-    $('prev').onclick = () => {page--;render();document.getElementById('activitySection').scrollTop=0;};
-    $('next').onclick = () => {page++;render();document.getElementById('activitySection').scrollTop=0;};
+    $('toggle').onclick = () => {
+        const expanded = $('toggle').getAttribute('aria-expanded') === 'true';
+        $('toggle').setAttribute('aria-expanded', String(!expanded));
+    };
+    $('prev').onclick = () => {page--;render();};
+    $('next').onclick = () => {page++;render();};
     $('reset').onclick = () => {
         for (const key of ['query',...Object.keys(filters)]) $(key).value = '';
         page = 0;

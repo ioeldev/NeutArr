@@ -233,4 +233,71 @@ test("unknown sources and empty sources stay distinct, and external names stay t
   await expect(page.getByText("Sources not recorded")).toBeVisible();
   await expect(page.getByText("No lists or tags").first()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+
+  await page.goto("/#activity");
+  const rows = page.locator("#sa-rows tr");
+  await expect(rows.first()).toContainText("Sources not recorded");
+  await expect(rows.nth(2)).toContainText("No lists or tags");
+  await expect(rows.locator("img")).toHaveCount(0);
+  await rows.first().click();
+  await expect(page.locator("#sa-title")).toContainText(title);
+});
+
+test("compact Search activity fits narrow screens and opens details without searching", async ({
+  page,
+}, info) => {
+  const unexpected: string[] = [];
+  page.on("request", (request) => {
+    const path = new URL(request.url()).pathname;
+    if (path.startsWith("/api/activity/") && (path !== "/api/activity/radarr" || request.method() !== "GET"))
+      unexpected.push(path);
+  });
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/#activity");
+  const rows = page.locator("#sa-rows tr");
+  await expect(rows).toHaveCount(25);
+  await expect(page.locator("#currentPageTitle")).toHaveText(/Search activity/i);
+  const search = rows.nth(2).getByText("Interactive search");
+  await expect(search).toBeVisible();
+  expect((await search.boundingBox())?.y).toBe((await rows.nth(2).locator(".sa-details").boundingBox())?.y);
+  await page.locator("#sa-next").click();
+  await expect(page.locator("#sa-count")).toHaveText("26–50 of 480 attempts");
+  await page.locator("#sa-prev").click();
+
+  for (const width of [1440, 1024, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.screenshot({ path: info.outputPath("activity-" + width + ".png"), animations: "disabled" });
+    expect(
+      await page.locator(".sa-wrap").evaluate((wrapper) => wrapper.scrollWidth <= wrapper.clientWidth),
+    ).toBe(true);
+  }
+
+  await expect(rows.nth(2).getByText("Interactive search")).toBeHidden();
+  await rows.nth(2).click();
+  const dialog = page.locator("#sa-dialog");
+  await expect(dialog).toContainText("The Grand Budapest Hotel");
+  await expect(dialog.getByRole("button", { name: "Interactive search" })).toBeVisible();
+  await dialog.getByText("Search again").click();
+  await dialog.getByText("Cancel").click();
+  await page.keyboard.press("Escape");
+  await expect(rows.nth(2).locator(".sa-details")).toBeFocused();
+  await rows.first().click();
+  await expect(dialog).toContainText("Arrival");
+  await expect(dialog.getByText("Interactive search")).toHaveCount(0);
+  await page.locator("#sa-close").click();
+
+  await page.locator("#sa-toggle").click();
+  await page.locator("#sa-status").selectOption("Imported");
+  await page.locator("#sa-toggle").click();
+  await expect(page.locator("#sa-toggle")).toHaveText("Filters (1)");
+  await page.locator("#sa-query").fill("Dune");
+  await expect(rows.first().locator(".sa-movie")).toContainText("Dune: Part Two");
+  await expect(rows.first().locator(".sa-status")).toHaveText("Imported");
+  await page.locator("#sa-query").fill("Unmatched movie");
+  await expect(rows).toHaveText("No attempts match these filters.");
+  await page.locator("#sa-toggle").click();
+  await page.locator("#sa-reset").click();
+  await expect(page.locator("#sa-count")).toHaveText("1–25 of 480 attempts");
+  expect(unexpected).toEqual([]);
 });
