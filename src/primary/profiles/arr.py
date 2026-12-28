@@ -1,4 +1,4 @@
-"""Bounded Arr reads for candidate selection. Only dispatch() searches indexers or submits work."""
+"""Bounded Arr reads for candidate selection. Previews never search indexers or submit work."""
 
 from collections import defaultdict
 from datetime import datetime, timezone
@@ -35,6 +35,7 @@ class Arr:
         self.client.headers.update({"X-Api-Key": settings["api_key"]})
         self.client.verify = settings_manager.get_ssl_verify_setting()
         self.delay = 0
+        self.list_membership = None
 
     def request(self, path, params=None, body=None):
         try:
@@ -72,7 +73,9 @@ class Arr:
     def busy(self):
         blocked = set()
         tv = self.app == "sonarr"
-        for item in self.pages("queue", includeUnknownSeriesItems="false" if tv else "true"):
+        queue = self.pages("queue", includeUnknownSeriesItems="false" if tv else "true")
+        self.queue_size = len(queue)
+        for item in queue:
             if not tv:
                 blocked.add(str(item.get("movieId")))
             elif item.get("seriesId"):
@@ -88,12 +91,17 @@ class Arr:
                 blocked.add(f"{body['seriesId']}:*")
         return blocked
 
+    def movie_lists(self):
+        if self.list_membership is None:
+            self.list_membership = {x["tmdbId"]: x["lists"] for x in self.request("importlist/movie")}
+        return self.list_membership
+
     def candidates(self, profiles, now):
         if self.app == "radarr":
             self.delay = int(self.request("config/indexer").get("availabilityDelay", 0)) * DAY
             lists = {}
             if any(p["lists"] for p in profiles):
-                lists = {x["tmdbId"]: x["lists"] for x in self.request("importlist/movie")}
+                lists = self.movie_lists()
             movies = self.pages("wanted/missing", monitored="true")
             for m in movies:
                 if not m.get("monitored") or m.get("hasFile") or m.get("isAvailable") is False:
@@ -101,6 +109,8 @@ class Arr:
                 yield dict(
                     key=str(m["id"]),
                     title=m["title"],
+                    tmdbId=m.get("tmdbId"),
+                    year=m.get("year"),
                     tags=m.get("tags", []),
                     lists=lists.get(m.get("tmdbId"), []),
                     added=timestamp(m.get("added")),

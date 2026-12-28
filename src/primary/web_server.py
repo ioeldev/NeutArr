@@ -113,7 +113,7 @@ app.before_request(authenticate_request)
 # the bundled files once per process so each changed asset gets a fresh URL.
 _ASSET_VERSIONS = {
     name: sha256((Path(static_dir) / name).read_bytes()).hexdigest()[:16]
-    for name in ("js/new-main.js", "js/profiles.js", "css/profiles.css")
+    for name in ("js/new-main.js", "js/profiles.js", "css/profiles.css", "js/activity.js", "css/activity.css")
 }
 
 

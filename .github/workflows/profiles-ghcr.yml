@@ -30,10 +30,11 @@ jobs:
       - name: Test candidate in isolation
         run: |
           node --check frontend/static/js/profiles.js
+          node --check frontend/static/js/activity.js
           docker run --rm --network none --entrypoint python3 \
             -e PYTHONPATH=/app:/app/src -e NEUTARR_CONFIG_DIR=/tmp/neutarr-test \
             -e STATEFUL_DIR=/tmp/neutarr-test/stateful \
-            "ghcr.io/ioeldev/neutarr:profiles-$GITHUB_SHA" -m unittest discover -s tests -p test_profiles.py
+            "ghcr.io/ioeldev/neutarr:profiles-$GITHUB_SHA" -m unittest discover -s tests -p 'test_profiles*.py'
       - name: Publish SHA tag
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

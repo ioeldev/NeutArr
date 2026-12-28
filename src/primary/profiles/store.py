@@ -116,6 +116,8 @@ def database():
                id INTEGER PRIMARY KEY, app TEXT, instance TEXT, profile TEXT, target TEXT,
                at INTEGER, outcome TEXT, ids TEXT, imported INTEGER DEFAULT 0)""")
             db.execute("CREATE INDEX IF NOT EXISTS recent ON attempts(app,instance,at)")
+            db.execute("CREATE INDEX IF NOT EXISTS by_target ON attempts(app,instance,target,id)")
+            db.execute("CREATE TABLE IF NOT EXISTS activity(attempt INTEGER PRIMARY KEY, snapshot TEXT NOT NULL)")
             yield db
     finally:
         db.close()
@@ -188,14 +190,48 @@ def receipts(app, instance):
         ]
 
 
-def reserve(app, instance, profile, key, at, ids):
+def activity_rows(instance, since, limit):
+    with database() as db:
+        return [
+            dict(row)
+            for row in db.execute(
+                """SELECT a.id, a.target, a.at, a.profile, a.outcome, a.imported, b.snapshot
+               FROM attempts a LEFT JOIN activity b ON b.attempt=a.id
+               WHERE a.app='radarr' AND a.instance=? AND a.at>=?
+               ORDER BY a.at DESC, a.id DESC LIMIT ?""",
+                (instance, since, limit),
+            )
+        ]
+
+
+def latest_movie(instance, key):
+    with database() as db:
+        row = db.execute(
+            "SELECT * FROM attempts WHERE app='radarr' AND instance=? AND target=? ORDER BY id DESC LIMIT 1",
+            (instance, key),
+        ).fetchone()
+        return dict(row) if row else None
+
+
+def reserve(app, instance, profile, key, at, ids, *, snapshot=None, expected=None):
     # Commit before the remote request. A crash or lost response must not trigger an immediate second grab.
     with database() as db:
-        return db.execute(
+        # A manual action and the scheduler may have selected the same movie.
+        if expected is not None:
+            db.execute("BEGIN IMMEDIATE")
+            last = db.execute(
+                "SELECT max(id) FROM attempts WHERE app=? AND instance=? AND target=?", (app, instance, key)
+            ).fetchone()[0]
+            if (last or 0) != expected:
+                return None
+        receipt = db.execute(
             """INSERT INTO attempts(app,instance,profile,target,at,outcome,ids)
           VALUES(?,?,?,?,?,'uncertain',?)""",
             (app, instance, profile, key, at, json.dumps(ids)),
         ).lastrowid
+        if snapshot is not None:
+            db.execute("INSERT INTO activity VALUES (?,?)", (receipt, json.dumps(snapshot)))
+        return receipt
 
 
 def finish(receipt, outcome):

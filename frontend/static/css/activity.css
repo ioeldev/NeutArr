@@ -1,0 +1,73 @@
+#activitySection {
+    --edge: rgba(136,150,192,.3);
+    --wash: rgba(126,133,204,.075);
+    overflow-y:auto; padding-bottom:4rem;
+    color:var(--text-color,#e6e9fa);
+}
+#activitySection [hidden] {display:none!important}
+#activitySection :is(button,input,select) {
+    font:inherit; font-size:.88rem; padding:.62rem .76rem; border:1px solid var(--edge);
+    background:var(--wash); color:inherit; border-radius:.6rem; max-width:100%;
+    box-sizing:border-box; min-width:0;
+}
+#activitySection option {color:#eef0fa;background:#1a2036}
+#activitySection button {cursor:pointer;font-weight:600}
+#activitySection button:hover {border-color:#9b9eff}
+#activitySection button:disabled {opacity:.5;cursor:default}
+#activitySection :is(button,input,select):focus-visible {outline:2px solid #989bff;outline-offset:2px}
+#activitySection button.sa-primary {background:#5458d6!important;color:white!important;border-color:transparent!important}
+.sa-wrap {padding:0 1.25rem 3rem;max-width:1450px;margin:auto;font-size:.94rem}
+.sa-flex {display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+#sa-metrics {display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem;margin:1rem 0 1.35rem}
+#sa-metrics div,.sa-ledger,.sa-release {
+    background:var(--wash);border:1px solid var(--edge);border-radius:.9rem;overflow:hidden;
+}
+#sa-metrics div {padding:1rem 1.25rem}
+#sa-metrics b {display:block; font-size:1.55rem;font-weight:650;font-variant-numeric:tabular-nums;margin-top:.32rem}
+#sa-metrics span,#sa-note,#sa-count,#activitySection small {font-size:.84rem;opacity:.8;line-height:1.5}
+#activitySection small {display:block;margin-top:.2rem}
+.sa-filters > * {flex:1 1 8rem}
+#sa-query {flex:2 1 13rem}
+#sa-reset {flex:0 1 auto}
+#sa-message:not(:empty),#sa-feedback:not(:empty),#sa-note {margin:.9rem 0;line-height:1.5}
+.sa-grid {display:grid;grid-template-columns:1.15fr 1fr 1fr minmax(155px,.75fr);gap:1rem;align-items:center;padding:1rem 1.15rem}
+.sa-head {background:var(--wash);font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+.sa-grid > *,.sa-release,#sa-panel,#sa-title {min-width:0;overflow-wrap:anywhere}
+#sa-rows article {border-top:1px solid var(--edge)}
+#sa-rows article:hover {background:var(--wash)}
+#sa-rows p {padding:1rem}
+#activitySection a {color:inherit;text-decoration:underline;text-underline-offset:.2rem}
+.sa-actions {display:grid;gap:.36rem;justify-content:stretch}
+.sa-badge {display:inline-flex;align-items:center;gap:.4rem;font-size:.84rem;font-weight:600}
+.sa-badge::before {content:"";width:.55rem;height:.55rem;border-radius:50%;background:#999fea}
+.sa-badge[data-state="Imported"]::before {background:#29ca9d}
+.sa-badge:is([data-state="In progress"],[data-state="Grabbed"])::before {background:#46b2fa}
+.sa-badge:is([data-state="Failed"],[data-state="Unconfirmed"])::before {background:#ff935a}
+.sa-pagination {margin-top:1rem}
+#sa-count,#sa-title {margin:0 auto 0 0}
+#sa-dialog {background:#171c31;color:#f2f3ff;border:1px solid var(--edge);border-radius:1rem;
+    padding:0 1.3rem 1.3rem;width:min(760px,93vw);max-height:85dvh;margin:auto;box-sizing:border-box;overflow:auto}
+#sa-dialog::backdrop {background:rgba(5,8,18,.74)}
+.sa-dialog-head {position:sticky;top:0;background:inherit;padding:1rem 0;border-bottom:1px solid var(--edge);z-index:1}
+#sa-title {font-size:1.14rem;flex:1}
+.sa-release {padding:1rem;margin-top:.7rem;line-height:1.5}
+.sa-release .sa-flex {margin-top:.65rem}
+.sa-release small {opacity:.9!important}
+#sa-dialog p {line-height:1.5;margin:1rem 0}
+#activitySection .sa-warning {color:#ffa988}
+@media (max-width:1060px) {
+    .sa-grid {grid-template-columns:1fr 1fr;gap:.8rem}
+    .sa-head {display:none}
+    #sa-metrics {grid-template-columns:1fr 1fr;gap:.5rem}
+    #sa-metrics div {padding:.75rem}
+    .sa-wrap {padding:0 .7rem 3rem}
+}
+@media (max-width:600px) {
+    .sa-grid {grid-template-columns:minmax(0,1fr)}
+    .sa-actions {display:flex;flex-wrap:wrap}
+    #sa-count {width:100%}
+    #sa-query {flex-basis:100%}
+    #sa-dialog {padding:0 .85rem .85rem}
+}
+#sa-panel > input[type=search] {width:100%}
+.sa-release.sa-flex {justify-content:space-between}

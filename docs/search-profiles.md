@@ -40,3 +40,16 @@ Plans, revisions, deadlines and attempts live in search-profiles.sqlite3 under t
 The worker writes a receipt before dispatch. Interrupted requests keep an uncertain result and observe the cooldown. The UI shows attempts and how many later had at least one corresponding imported file event. Import observation is best effort, using Arr history on later cycles with a seven-day lookback limit. It does not certify playback, causality or a complete season. Adaptive cooldown doubles after two consecutive unconfirmed attempts, up to four times the base delay. Inspect Arr history and queue before intervening.
 
 For authenticated API instructions see [llms.txt](../llms.txt). The GitHub workflow publishes a Linux amd64 image per feature commit under ghcr.io/ioeldev/neutarr with a profiles- prefix and the full commit hash. Pin the verified registry digest for a deployment. Publishing an image does not change the live service.
+
+## Radarr search activity
+
+Open **Search activity** at `/#activity`. Choose a Radarr connection and the last day or week. The view shows up to 5,000 recent profile and manual attempts. Filter by title, release, indexer, profile, list, tag or status. Counts and import rate apply to the filtered attempts. Repeat attempts for one movie can appear separately.
+
+New attempts save the title, profile, lists and tags at selection time. A movie can belong to several lists. Membership alone does not identify which list originally added a movie. Older attempts use local history for titles when available. They show **Sources not recorded** when no snapshot exists. The page matches grabs, download failures and imports to the latest preceding submission for the same movie. Other activity can produce matching events. **Searched** means Radarr accepted a command. An empty history does not prove a search failed.
+
+- **Interactive search** queries Radarr for releases. Use **Find missing movie** to pick an available monitored movie outside the recent feed. Both the feed and the missing-movie picker are read-only until a search is requested.
+- Filter by text or **Eligible only**. Review the indexer, size, quality, languages, score, seeders and rejection reasons when available. **Grab** opens a confirmation. **Confirm grab** asks Radarr to send that release to its normal download client. A selection expires after five minutes. Reopen interactive search to select a release again.
+- **Details** shows event times and release information. On a current eligible attempt, **Search again** asks Radarr to select a release automatically and may start a download after confirmation.
+- Each interactive lookup or automatic search uses one slot of the shared hourly budget. The subsequent grab uses the same lookup. Manual actions can override the profile retry interval. They recheck the enabled connection, movie, active commands, queue and queue limit. The latest receipt must still match. Manual submissions enter the shared attempt history and affect future cooldowns. Check Radarr before retrying an unconfirmed submission.
+
+The normal download settings stay in effect. This feature has no uncached override, rejection bypass or file deletion action. Sonarr scheduling and the existing profile preview are independent.

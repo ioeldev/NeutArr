@@ -3,6 +3,7 @@
 <head>
     {% include 'components/head.html' %}
     <link rel="stylesheet" href="/static/css/profiles.css?v={{ asset_versions['css/profiles.css'] }}">
+    <link rel="stylesheet" href="/static/css/activity.css?v={{ asset_versions['css/activity.css'] }}">
     <title>NeutArr</title>
 </head>
 <body>
@@ -31,6 +32,7 @@
             {% include 'components/settings_section.html' %}
             
             {% include 'components/profiles.html' %}
+            {% include 'components/activity.html' %}
 
             <!-- Scheduling Section -->
             {% include 'components/scheduling_section.html' %}
@@ -50,6 +52,7 @@
     <!-- Load apps script -->
     <script src="/static/js/apps.js"></script>
     <script src="/static/js/profiles.js?v={{ asset_versions['js/profiles.js'] }}"></script>
+    <script src="/static/js/activity.js?v={{ asset_versions['js/activity.js'] }}"></script>
     <!-- Load scheduling script -->
     <script src="/static/js/scheduling.js"></script>
     <!-- Emergency reset button implementation -->

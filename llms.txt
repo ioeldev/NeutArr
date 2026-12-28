@@ -37,3 +37,15 @@ New profiles default to disabled. Set enabled on individual rows and managed on 
 - Stats count attempts. An observed import means a corresponding import event appeared after submission. This does not prove causation, playback or complete season recovery. An uncertain receipt calls for checking Arr history and queue before acting. Avoid forcing retries.
 
 See docs/search-profiles.md for operational details and deployment notes.
+
+## Radarr activity
+
+Use /#activity or the same authenticated origin. URL-encode the instance name.
+GET /api/activity/radarr?instance={name}&days=1 returns rows, warnings and truncated. Days accepts 1 or 7. Maximum 5,000 attempts. Lists and tags are null for unrecorded sources. Events observed by movie and time cannot establish causality.
+GET /api/activity/radarr/missing?instance={name} reads monitored missing movies and the queue. Use movieId and the row's id (zero for a movie without a receipt). Neither GET searches indexers.
+
+The following operations require explicit intent. POST JSON with movieId and attempt (the latest row id) to /api/activity/radarr/{operation}?instance={name}.
+- releases uses one search slot and queries indexers. Approved, matched releases have a short-lived opaque token. Keep it private.
+- grab also requires the selected token. Confirm the exact movie and release before submitting. Radarr can start downloading. Never send a release URL or GUID.
+- search starts a fresh automatic search and can start downloading. It uses one search slot.
+On conflict, reload activity. On timeout or uncertain submission, check the Radarr queue and history before retrying. Do not retry automatically.

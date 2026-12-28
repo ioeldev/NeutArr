@@ -3,7 +3,7 @@
 from pathlib import Path
 from flask import Blueprint, jsonify, request, send_file
 from src.primary import settings_manager
-from . import store, engine
+from . import store, engine, activity, manual
 from .arr import Arr, Unavailable
 
 profiles_api = Blueprint("profiles", __name__)
@@ -73,3 +73,31 @@ def profile_api(app, operation=None):
     if not isinstance(body, dict) or not body.get("profiles"):
         raise ValueError("Choose at least one profile to preview.")
     return jsonify(engine.preview(client, name, store.validate(app, body["profiles"])))
+
+
+@profiles_api.get("/api/activity/radarr")
+def radarr_activity():
+    name = request.args.get("instance", "")
+    connection = configured("radarr").get(name)
+    if not connection:
+        raise ValueError("Select a configured connection.")
+    return jsonify(activity.feed(Arr("radarr", connection), name, request.args.get("days", 1, type=int)))
+
+
+@profiles_api.get("/api/activity/radarr/missing")
+def radarr_missing():
+    instance = request.args.get("instance", "")
+    try:
+        return jsonify(activity.missing(Arr("radarr", manual.connection(instance)), instance))
+    except manual.Changed as exc:
+        return jsonify(error=str(exc)), 409
+
+
+@profiles_api.post("/api/activity/radarr/<operation>")
+def radarr_action(operation):
+    if operation not in ("releases", "search", "grab"):
+        return jsonify(error="Unknown activity action."), 404
+    try:
+        return jsonify(manual.perform(request.args.get("instance", ""), operation, request.get_json()))
+    except manual.Changed as exc:
+        return jsonify(error=str(exc)), 409

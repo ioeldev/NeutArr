@@ -128,7 +128,7 @@ class ApplicationSmokeTests(unittest.TestCase):
         response = self.client.get("/")
         self.assertEqual(response.status_code, 200)
         self.assertIn(b"NeutArr", response.data)
-        for name in ("js/new-main.js", "js/profiles.js", "css/profiles.css"):
+        for name in ("js/new-main.js", "js/profiles.js", "css/profiles.css", "js/activity.js", "css/activity.css"):
             with self.subTest(asset=name):
                 content = (_REPO_ROOT / "frontend" / "static" / name).read_bytes()
                 version = sha256(content).hexdigest()[:16]

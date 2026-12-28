@@ -881,15 +881,15 @@ let neutarrUI = {
             }
             // Disconnect logs if switching away from logs
             this.disconnectAllEventSources();
-        } else if (section === 'profiles' && document.getElementById('profilesSection')) {
-            const panel = document.getElementById('profilesSection');
+        } else if (['profiles', 'activity'].includes(section) && document.getElementById(section + 'Section')) {
+            const panel = document.getElementById(section + 'Section');
             panel.style.display = 'block';
             panel.classList.add('active');
-            document.getElementById('profilesNav').classList.add('active');
-            this.currentSection = 'profiles';
-            newTitle = 'Search profiles';
+            document.getElementById(section + 'Nav').classList.add('active');
+            this.currentSection = section;
+            newTitle = section === 'activity' ? 'Search activity' : 'Search profiles';
             this.disconnectAllEventSources();
-            window.dispatchEvent(new Event('profiles:open'));
+            window.dispatchEvent(new Event(section + ':open'));
         } else if (section === 'scheduling' && this.elements.schedulingSection) {
             // Hide all sections
             this.elements.sections.forEach(s => {

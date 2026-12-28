@@ -1,0 +1,46 @@
+<section id="activitySection" class="content-section">
+    <div class="section-header">
+        <div class="section-heading">
+            <span class="section-kicker">Radarr</span>
+            <h2>Search activity</h2>
+            <p>Follow movie searches from selection to import.</p>
+        </div>
+        <div class="sa-flex">
+            <select id="sa-instance" aria-label="Radarr connection"></select>
+            <select id="sa-days" aria-label="Time range">
+                <option value="1">Last 24 hours</option>
+                <option value="7">Last 7 days</option>
+            </select>
+            <button id="sa-reload">Refresh</button>
+            <button id="sa-missing" class="sa-primary" disabled>Find missing movie</button>
+        </div>
+    </div>
+    <div class="sa-wrap">
+        <div id="sa-message" role="status"></div>
+        <div id="sa-content" hidden>
+            <div id="sa-metrics"></div>
+            <div class="sa-flex sa-filters">
+                <input type="search" id="sa-query" aria-label="Find a movie or release" placeholder="Find a movie or release">
+                <select id="sa-profile" aria-label="Search profile"></select>
+                <select id="sa-list" aria-label="Import list"></select>
+                <select id="sa-tag" aria-label="Tag"></select>
+                <select id="sa-status" aria-label="Status"></select>
+                <button id="sa-reset">Clear filters</button>
+            </div>
+            <p id="sa-note"></p>
+            <div class="sa-ledger">
+                <div class="sa-grid sa-head"><span>Movie / time</span><span>Profile / sources</span><span>Latest status</span><span>Actions</span></div>
+                <div id="sa-rows"></div>
+            </div>
+            <div class="sa-flex sa-pagination">
+                <span id="sa-count" role="status"></span>
+                <button id="sa-prev">Previous</button><button id="sa-next">Next</button>
+            </div>
+        </div>
+    </div>
+    <dialog id="sa-dialog" aria-labelledby="sa-title">
+        <div class="sa-flex sa-dialog-head"><h3 id="sa-title"></h3><button id="sa-close">Close</button></div>
+        <div id="sa-feedback" role="status"></div>
+        <div id="sa-panel"></div>
+    </dialog>
+</section>

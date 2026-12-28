@@ -9,7 +9,7 @@ from src.primary import settings_manager
 from src.primary.stats_manager import get_hourly_cap_status, increment_stat
 from src.primary.stateful_manager import get_processed_ids, add_processed_id
 from src.primary.utils.history_utils import log_processed_media
-from . import store
+from . import store, activity
 from .arr import Arr, DAY, Unavailable
 
 log = logging.getLogger("neutarr.profiles")
@@ -193,6 +193,7 @@ def process(app, settings, stop):
         log.warning("Skipping %s profile selection (%s)", app, type(exc).__name__)
         return False
     processed = False
+    metadata = activity.source_catalog(client) if app == "radarr" and any(b for _, b, _ in batches) else None
     for p, batch, count in batches:
         results = Counter()
         for item in batch:
@@ -212,7 +213,15 @@ def process(app, settings, stop):
             if int(latest.get("hunt_missing_movies" if app == "radarr" else "hunt_missing_items", 0)) <= 0:
                 return processed
             at = int(time.time())
-            receipt = store.reserve(app, instance, p["id"], item["key"], at, item["ids"])
+            options = {}
+            if app == "radarr":
+                previous = history.get(item["key"], [])
+                options = dict(
+                    snapshot=activity.capture(item, p["name"], metadata), expected=previous[0]["id"] if previous else 0
+                )
+            receipt = store.reserve(app, instance, p["id"], item["key"], at, item["ids"], **options)
+            if receipt is None:
+                continue
             # Count a season probe as one operation even if it returns no eligible pack.
             if not increment_stat(app, "hunted", require_budget=True):
                 store.finish(receipt, "blocked")

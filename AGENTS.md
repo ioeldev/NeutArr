@@ -46,3 +46,7 @@ Start with `tests/test_profiles.py` and `tests/test_search_interval_worker.py` f
 The fork workflow `.github/workflows/profiles-ghcr.yml` publishes a Linux amd64 image on pushes to `ioel/search-profiles`. The tag is `ghcr.io/ioeldev/neutarr:profiles-<full commit SHA>`. Verify the workflow, registry digest and OCI revision. The running image can differ from branch HEAD, including after documentation commits.
 
 Treat source changes, publication and live deployment as separate actions. Follow the user's requested scope. For an authorized switch, check live mounts and settings, save the outgoing image and a verified stopped snapshot of the complete app data, then recreate only NeutArr. Never share writable production config across instances. Verify health, API access, previous state and first-cycle outcomes before reporting success.
+
+## Search activity
+
+The Radarr view at `/#activity` uses the activity template, stylesheet and vanilla JS client. The authenticated API in `src/primary/profiles/routes.py` is separate from the UI. See `activity.py` for receipt snapshots and history matching and `manual.py` for explicit searches and one-use release selections. Keep the tests in `tests/test_profiles_activity.py` isolated from production. Activity and missing GETs must never search indexers. Interactive lookups consume quota. Confirmed actions can start real downloads. Preserve queue checks, receipt concurrency checks, rejection handling and normal download client policy.
