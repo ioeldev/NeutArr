@@ -438,7 +438,7 @@ def save_stats(stats: Dict[str, Dict[str, int]]) -> bool:
         return False
 
 
-def increment_stat(app_type: str, stat_type: str, count: int = 1) -> bool:
+def increment_stat(app_type: str, stat_type: str, count: int = 1, *, require_budget: bool = False) -> bool:
     """
     Increment a specific statistic
 
@@ -460,7 +460,8 @@ def increment_stat(app_type: str, stat_type: str, count: int = 1) -> bool:
 
     # Also increment the hourly API cap for this app, unless it's swaparr which doesn't have an API
     if app_type != "swaparr":
-        increment_hourly_cap(app_type, count)
+        if not increment_hourly_cap(app_type, count) and require_budget:
+            return False
 
     with stats_lock:
         stats = load_stats()

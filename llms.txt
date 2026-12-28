@@ -1,0 +1,39 @@
+# NeutArr Search Profiles
+
+NeutArr schedules missing-media searches through configured Radarr and Sonarr connections.
+Use the UI at /#profiles or the authenticated JSON API on the same origin.
+The app serves this guide at /llms.txt. Use X-Api-Key from a trusted secret store or an existing session.
+Never include credentials in a URL, a plan, a log, a commit or a message. The API key also authorizes other NeutArr operations.
+
+## Read and preview
+
+1. GET /api/profiles returns configured app, instance and enabled fields. A disabled connection can still be previewed.
+2. GET /api/profiles/{app}/catalog?instance={name} returns tag IDs, tag labels and Radarr import lists.
+3. GET /api/profiles/{app}?instance={name} returns plan, runs and stats. Use the exact name, URL-encoded. App is radarr or sonarr.
+4. POST /api/profiles/{app}/preview?instance={name} with Content-Type application/json and a profiles array. This simulates the supplied rows together, including disabled drafts. It reads the library, active commands and queue. It never searches an indexer or requests a download. Report eligible and selected separately. Preview respects the current remaining hourly budget and ignores scheduling deadlines. Random results can change between intervals.
+
+Example Radarr preview body (replace 42 with a tag ID from the catalog)
+
+{"profiles":[{"id":"tagged","name":"Tagged films","tags":[42],"order":"newest","batch":5,"interval_minutes":30},{"id":"random","name":"Random library","priority":20,"batch":6,"interval_minutes":5,"cooldown_hours":168,"fill_unused":true}]}
+
+Example Sonarr preview body
+
+{"profiles":[{"id":"seasons","name":"Full seasons","min_percent":100,"min_missing":2,"min_age_days":14,"strategy":"pack_first","fallback_after":3}]}
+
+## Changes
+
+Saving an active plan can start real searches and downloads. Obtain the user's authorization for changes.
+PUT /api/profiles/{app}?instance={name} replaces the complete plan. Send only the plan object with revision, managed and profiles, preserving unrelated rows. New plans start at revision 0. On HTTP 409 read again and reconcile before saving. Read back the saved revision.
+New profiles default to disabled. Set enabled on individual rows and managed on the plan to use them. With managed true, an empty or fully disabled plan pauses missing searches for that connection. With managed false, legacy missing searches resume. Existing connection enablement, positive missing batch setting, queue limit, hourly cap and separate upgrade schedule still apply.
+
+## Fields
+
+- Required per row are a unique id (1–64 letters, digits, hyphens or underscores) and name. Up to 40 rows. Defaults include priority 50, interval_minutes 15, batch 5 and cooldown_hours 24.
+- tags, exclude_tags and Radarr lists are arrays of numeric IDs. Match any included tag and any selected live list, exclude any excluded tag. An empty array imposes no restriction unless require_tags or require_lists is true for that filter. Tags can outlive list membership.
+- order accepts newest, added, oldest (search), never, random, weighted (recency), popular (Radarr) or most_missing (Sonarr). Newest uses release date or last aired date. min_age_days, max_age_days, stale_days default to 0 for no limit.
+- Radarr release accepts digital (default), physical or cinema. Availability and release delay are checked.
+- Sonarr strategy accepts pack_only, pack_first or episodes. Other fields are series_type (any, standard, daily or anime), min_missing, max_missing, min_percent, complete_only and fallback_after. Packs require fully aired seasons. Episode mode submits only missing monitored aired IDs in that season. No file deletion is requested.
+- A higher priority runs first. fill_unused lets a later profile absorb unused target slots. One movie or season is one budget unit. The number of indexer calls can be higher. History is shared per connection, cooldown is evaluated per profile. adaptive doubles the wait for consecutive attempts without an observed import up to four times the base cooldown.
+- Stats count attempts. An observed import means a corresponding import event appeared after submission. This does not prove causation, playback or complete season recovery. An uncertain receipt calls for checking Arr history and queue before acting. Avoid forcing retries.
+
+See docs/search-profiles.md for operational details and deployment notes.

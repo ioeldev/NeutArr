@@ -1,0 +1,44 @@
+name: Search profiles image
+
+on:
+  push:
+    branches: [ioel/search-profiles]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: github.repository == 'ioeldev/NeutArr' && github.ref == 'refs/heads/ioel/search-profiles'
+    permissions:
+      contents: read
+      packages: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Build candidate
+        run: |
+          docker build \
+            --build-arg "NEUTARR_VERSION=1.12.0-profiles.${GITHUB_SHA:0:12}" \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --tag "ghcr.io/ioeldev/neutarr:profiles-$GITHUB_SHA" .
+      - name: Test candidate in isolation
+        run: |
+          node --check frontend/static/js/profiles.js
+          docker run --rm --network none --entrypoint python3 \
+            -e PYTHONPATH=/app:/app/src -e NEUTARR_CONFIG_DIR=/tmp/neutarr-test \
+            -e STATEFUL_DIR=/tmp/neutarr-test/stateful \
+            "ghcr.io/ioeldev/neutarr:profiles-$GITHUB_SHA" -m unittest discover -s tests -p test_profiles.py
+      - name: Publish SHA tag
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          image="ghcr.io/ioeldev/neutarr:profiles-$GITHUB_SHA"
+          docker push "$image"
+          docker inspect --format='{{index .RepoDigests 0}}' "$image" >> "$GITHUB_STEP_SUMMARY"

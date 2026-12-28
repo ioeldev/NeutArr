@@ -238,6 +238,22 @@ class SearchIntervalWorkerTests(unittest.TestCase):
     def lane_times(self, result, lane, instance="Primary"):
         return [at for operation, name, at in result.calls if operation == lane and name == instance]
 
+    def test_managed_connection_excludes_legacy_missing_and_respects_pause(self):
+        with (
+            patch.object(background.profile_store, "managed_instances", return_value={"Primary"}),
+            patch("src.primary.profiles.engine.process", return_value=True) as process,
+        ):
+            result = self.run_worker(horizon=150)
+            self.assertEqual(self.lane_times(result, "missing"), [])
+            self.assertEqual(self.lane_times(result, "missing", "Secondary"), [1])
+            self.assertEqual(self.lane_times(result, "upgrade"), [0])
+            self.assertEqual(process.call_count, 3)
+            process.reset_mock()
+            self.run_worker(horizon=100, queue_blocked=True)
+            self.run_worker(horizon=100, cap_blocked=True)
+            self.run_worker(horizon=100, overrides={"hunt_missing_movies": 0})
+            process.assert_not_called()
+
     def test_legacy_rounds_keep_both_searches_and_swaparr_together(self):
         for overrides in ({}, {"missing_search_interval": None, "upgrade_search_interval": None}):
             with self.subTest(overrides=overrides):

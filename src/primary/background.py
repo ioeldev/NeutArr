@@ -27,6 +27,7 @@ logger = setup_main_logger()
 # Import necessary modules
 from src.primary import config, settings_manager
 from src.primary.search_cadence import SearchCadence
+from src.primary.profiles import store as profile_store
 
 from src.primary.state import check_state_reset, calculate_reset_time
 from src.primary.stats_manager import check_hourly_cap_exceeded, get_hourly_cap_status
@@ -346,17 +347,21 @@ def app_specific_loop(app_type: str) -> None:
             # Get global settings needed for cycle timing
             sleep_duration = max(0, int(app_settings.get("sleep_duration", 900)))
             api_timeout = app_settings.get("api_timeout", 120)  # Default to 120 seconds
+            managed = set()
             if cadence is not None:
+                managed = profile_store.managed_instances(app_type)
                 cadence.configure(
                     {
                         "missing": settings_manager.get_search_interval(app_type, "missing", app_settings),
                         "upgrade": settings_manager.get_search_interval(app_type, "upgrade", app_settings),
                         "maintenance": sleep_duration,
+                        "profiles": 60,
                     },
                     {
                         "missing": int(app_settings.get(hunt_missing_setting, 0) or 0) > 0,
                         "upgrade": int(app_settings.get(hunt_upgrade_setting, 0) or 0) > 0,
                         "maintenance": True,
+                        "profiles": bool(managed) and int(app_settings.get(hunt_missing_setting, 0) or 0) > 0,
                     },
                     time.monotonic(),
                     common_cycle=all(
@@ -474,6 +479,9 @@ def app_specific_loop(app_type: str) -> None:
                 "instance_name", "Default"
             )  # Use the dict from get_configured_instances
             instance_label = f"{app_type} instance #{instance_index}"
+            use_profiles = instance_name in managed
+            if due_lanes == {"profiles"} and not use_profiles:
+                continue
             app_logger.info(f"Processing {instance_label}")
 
             # Get instance-specific settings from the instance_details dict
@@ -584,7 +592,16 @@ def app_specific_loop(app_type: str) -> None:
             stop_check_func = stop_event.is_set
 
             # --- Process Missing --- #
-            if hunt_missing_enabled and process_missing:
+            if use_profiles:
+                # The existing worker serializes all requests against this app's shared cap.
+                if "profiles" in due_lanes and int(combined_settings.get(hunt_missing_setting, 0) or 0) > 0:
+                    from src.primary.profiles import engine
+
+                    try:
+                        processed_any_items |= engine.process(app_type, combined_settings, stop_check_func)
+                    except Exception as error:
+                        app_logger.error("Search profile cycle failed (%s)", type(error).__name__)
+            elif hunt_missing_enabled and process_missing:
                 try:
                     # Extract settings for direct function calls
                     api_url = combined_settings.get("api_url", "").strip()

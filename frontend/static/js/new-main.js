@@ -881,6 +881,15 @@ let neutarrUI = {
             }
             // Disconnect logs if switching away from logs
             this.disconnectAllEventSources();
+        } else if (section === 'profiles' && document.getElementById('profilesSection')) {
+            const panel = document.getElementById('profilesSection');
+            panel.style.display = 'block';
+            panel.classList.add('active');
+            document.getElementById('profilesNav').classList.add('active');
+            this.currentSection = 'profiles';
+            newTitle = 'Search profiles';
+            this.disconnectAllEventSources();
+            window.dispatchEvent(new Event('profiles:open'));
         } else if (section === 'scheduling' && this.elements.schedulingSection) {
             // Hide all sections
             this.elements.sections.forEach(s => {

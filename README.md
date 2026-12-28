@@ -1,3 +1,6 @@
+> **ioeldev fork** · [Search profiles and season packs](docs/search-profiles.md) · [Authenticated API guide](llms.txt)
+> The installation examples below describe the upstream project. This fork publishes SHA-tagged builds to GHCR.
+
 <div align="center">
   <h1>NeutArr</h1>
   <p><strong>Keep your media searches moving.</strong></p>
