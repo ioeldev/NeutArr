@@ -6,6 +6,8 @@ Open the repository root as the project. This fork is based on upstream NeutArr 
 
 Read [the search profile guide](docs/search-profiles.md) and [the agent API guide](llms.txt). If present, read `.agents/deployment.local.md` for this checkout's private deployment references. Keep credentials, raw request headers, private configuration, database files and backups outside Git and build contexts. Keep server-specific notes in ignored local files.
 
+For the planned React and Vite frontend migration, read [the migration handoff](docs/react-migration.md). It records the single Midnight Indigo theme, Fleet component references and first milestone.
+
 ## Code map
 
 - Python 3.12, Flask, vanilla JavaScript, HTML and CSS. `main.py` starts the web app and background workers. `src/primary/web_server.py` registers the profiles blueprint under existing session and API-key authentication.
