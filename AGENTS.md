@@ -1,12 +1,14 @@
 # NeutArr fork guide for Codex
 
+Use the project coding-guidelines skill in [SKILL.md](.agents/skills/coding-guidelines/SKILL.md) when writing, reviewing, or refactoring code.
+
 ## Project and scope
 
-Open the repository root as the project. This fork is based on upstream NeutArr 1.12.0. The search profiles feature is on `ioel/search-profiles` in `ioeldev/NeutArr`. Check the current branch, remotes, working tree and runtime version before changes. In the development checkout, `origin` is the fork and `upstream` is `I-am-PUID-0/NeutArr`. The upstream default branch may differ from the feature branch.
+Open the repository root as the project. This fork is based on upstream NeutArr 1.12.0. Search profiles and activity were merged from `ioel/search-profiles` into `ioeldev/NeutArr`’s `main`. Check the current branch, remotes, working tree and runtime version before changes. In the development checkout, `origin` is the fork and `upstream` is `I-am-PUID-0/NeutArr`. The upstream default branch may differ from the feature branch.
 
 Read [the search profile guide](docs/search-profiles.md) and [the agent API guide](llms.txt). If present, read `.agents/deployment.local.md` for this checkout's private deployment references. Keep credentials, raw request headers, private configuration, database files and backups outside Git and build contexts. Keep server-specific notes in ignored local files.
 
-For the planned React and Vite frontend migration, read [the migration handoff](docs/react-migration.md). It records the single Midnight Indigo theme, Fleet component references and first milestone.
+For the React and Vite frontend migration, read [the migration handoff](docs/react-migration.md). It records the single Midnight Indigo theme, Fleet component references and checks for the read-only preview in `web/`.
 
 ## Code map
 

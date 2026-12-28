@@ -14,3 +14,8 @@ config
 htmlcov
 
 .agents/*.local.md
+
+.agents/
+.codex/
+.aws/
+web/
